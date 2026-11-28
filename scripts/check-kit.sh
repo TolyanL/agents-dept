@@ -33,6 +33,10 @@ while IFS= read -r -d '' file; do
     continue
   fi
   [[ -n $description ]] || fail "$rel: нет description во frontmatter"
+  case $description in
+    \"*|\'*) ;;
+    *": "*) fail "$rel: description содержит ': ' без кавычек — YAML сломается" ;;
+  esac
   [[ $name =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "$rel: name '$name' содержит недопустимые символы"
   if [[ -n ${skill_of[$name]:-} ]]; then
     fail "skill '$name' объявлен дважды: ${skill_of[$name]}, $rel"
@@ -72,6 +76,13 @@ for dir in "$kit"/departments/*/; do
   grep -q '^## Роли' "$kit/$rel" || fail "$rel: нет раздела 'Роли'"
   grep -q "departments/$dept/" "$kit/skills/departments/SKILL.md" \
     || fail "departments/$dept не упомянут в skills/departments/SKILL.md"
+  if [[ -d $kit/skills/$dept ]]; then
+    grep -q '^## Глава' "$kit/$rel" || fail "$rel: нет раздела 'Глава'"
+    [[ -f $kit/skills/$dept/$dept-head/SKILL.md ]] \
+      || fail "$dept: нет регламента главы skills/$dept/$dept-head/SKILL.md"
+    [[ -f $kit/agents/$dept-head.md ]] \
+      || fail "$dept: нет адаптера главы agents/$dept-head.md"
+  fi
 done
 
 for dir in "$kit"/skills/*/; do
@@ -92,23 +103,59 @@ for dir in "$kit"/skills/*/; do
 done
 
 agents=0
+heads=0
 for file in "$kit"/agents/*.md; do
   [[ -f $file ]] || continue
   rel=${file#"$kit"/}
   base=$(basename "$file" .md)
   name=$(frontmatter name "$file")
+  description=$(frontmatter description "$file")
   skills_field=$(frontmatter skills "$file")
   model=$(frontmatter model "$file")
   extensions=$(frontmatter extensions "$file")
+  display_name=$(frontmatter display_name "$file")
+  allowed=$(frontmatter allowed_subagents "$file")
   agents=$((agents + 1))
   [[ $name == "$base" ]] || fail "$rel: name '$name' не совпадает с именем файла"
   [[ $name =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "$rel: name '$name' содержит недопустимые символы"
   [[ -n ${skill_of[$name]:-} ]] || fail "$rel: нет skill с name '$name'"
   [[ $skills_field == "$name" ]] || fail "$rel: skills '$skills_field' должен совпадать с name"
+  [[ -n $description ]] || fail "$rel: нет description"
+  case $description in
+    \"*|\'*) ;;
+    *": "*) fail "$rel: description содержит ': ' без кавычек — YAML сломается" ;;
+  esac
   [[ -n $model ]] || fail "$rel: нет model"
   [[ $extensions == false ]] || fail "$rel: нужен extensions: false"
   dept=${name%%-*}
   [[ -f $kit/departments/$dept/README.md ]] || fail "$rel: отдел '$dept' не найден в departments/"
+  if [[ $name == "$dept-head" ]]; then
+    heads=$((heads + 1))
+    [[ -n $display_name ]] || fail "$rel: у главы нет display_name"
+    [[ -n $allowed ]] || fail "$rel: у главы нет allowed_subagents"
+    case $allowed in
+      all|'*'|true) fail "$rel: allowed_subagents не может быть '$allowed'" ;;
+    esac
+    IFS=',' read -ra children <<< "$allowed"
+    for child in "${children[@]}"; do
+      child=${child#"${child%%[![:space:]]*}"}
+      child=${child%"${child##*[![:space:]]}"}
+      [[ -n $child ]] || continue
+      if [[ $child != "$dept"-* ]]; then
+        fail "$rel: allowed_subagents '$child' не из отдела '$dept'"
+      fi
+      if [[ $child == "$name" ]]; then
+        fail "$rel: глава не может делегировать себе"
+      fi
+      [[ -f $kit/agents/$child.md ]] || fail "$rel: allowed_subagents '$child': нет agents/$child.md"
+    done
+    if [[ -n $display_name ]]; then
+      grep -qF "$display_name" "$kit/departments/$dept/README.md" \
+        || fail "$rel: имя '$display_name' не упомянуто в departments/$dept/README.md"
+    fi
+  elif [[ -n $allowed ]]; then
+    fail "$rel: allowed_subagents разрешён только главе"
+  fi
 done
 
 for file in "$kit"/departments/*/README.md; do
@@ -125,4 +172,4 @@ if ((failures > 0)); then
   printf 'FAILED: %d\n' "$failures" >&2
   exit 1
 fi
-printf 'OK: %d skills, %d отделов, %d агентов\n' "$skills" "$departments" "$agents"
+printf 'OK: %d skills, %d отделов, %d агентов, глав: %d\n' "$skills" "$departments" "$agents" "$heads"

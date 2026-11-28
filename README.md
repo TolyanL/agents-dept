@@ -1,12 +1,12 @@
 # Система отделов агентов
 
 Комплект для pi: главный координатор [`departments`](skills/departments/SKILL.md) выбирает отдел,
-запускает его роли и отдаёт пользователю один результат. Отдел — это мандат
+запускает его главу или роль и отдаёт пользователю один результат. Отдел — это мандат
 (`departments/<name>/README.md`, контракт — [`departments/README.md`](departments/README.md)) плюс
-регламенты ролей в `skills/<name>/` и Pi-адаптеры в `agents/`.
+глава, регламенты ролей в `skills/<name>/` и Pi-адаптеры в `agents/`.
 
-Сейчас работает отдел [интеграции](departments/integration/README.md), [SEO](departments/seo/README.md) —
-заготовка без ролей.
+Сейчас работает отдел [разработки и интеграции](departments/integration/README.md), глава —
+Дядя Боб (`integration-head`). [SEO](departments/seo/README.md) — заготовка без ролей и главы.
 
 ## Установка
 
@@ -27,14 +27,16 @@ Pi обнаруживает содержимое автоматически:
 Затем `/reload` или новая сессия. Проверь:
 
 - `/skill:departments` доступен;
-- `/agents` → `Agent types`: `integration-worker` и `integration-reviewer` с закреплёнными
-  моделями (`commandcode/deepseek/deepseek-v4.1-flash`, `a6api/gpt-6.2-sol`).
+- `/agents` → `Agent types`: `integration-head` (Дядя Боб), `integration-worker` и
+  `integration-reviewer` с закреплёнными моделями (`a6api/gpt-6.2-sol`,
+  `commandcode/deepseek/deepseek-v4.1-flash`).
 
 Запускай pi из корня проекта: из подкаталога skills найдутся, а роли — нет. Если роль или модель
 недоступна, не подменяй её молча.
 
 Требования: pi, `@tintinweb/pi-subagents` для инструмента `Agent` (если его нет:
-`pi install npm:@tintinweb/pi-subagents`), `bash` и `git` для snapshot-скриптов.
+`pi install npm:@tintinweb/pi-subagents`), `maxSubagentDepth` ≥ 2 (по умолчанию 2) для вложенного
+`Agent` у главы, `bash` и `git` для snapshot-скриптов.
 
 Обновление — `git -C .agents pull`.
 
@@ -64,13 +66,15 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 
 ```text
 .agents/
+├── AGENTS.md                             # правила сопровождения набора
 ├── skills/
 │   ├── departments/SKILL.md              # главный координатор, name: departments
 │   └── integration/                      # отдел
-│       ├── integration-lead/SKILL.md     # name: integration-lead + scripts/
+│       ├── integration-head/SKILL.md     # name: integration-head (Дядя Боб) + scripts/
 │       ├── integration-worker/SKILL.md   # name: integration-worker
 │       └── integration-reviewer/SKILL.md # name: integration-reviewer
 ├── agents/                               # Pi-адаптеры, плоский каталог
+│   ├── integration-head.md               # display_name: Дядя Боб, allowed_subagents
 │   ├── integration-worker.md
 │   └── integration-reviewer.md
 ├── departments/
@@ -86,13 +90,19 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 Pi-адаптер — `agents/<dept>-<role>.md` с `skills: <dept>-<role>`. Имена глобальны, поэтому префикс
 отдела обязателен. `agents/` плоский: pi-subagents читает только `*.md` верхнего уровня.
 
+Глава отдела — роль `head`: адаптер `agents/<dept>-head.md` с `display_name` (человеческое имя,
+метка UI) и `allowed_subagents` (только роли своего отдела). Для `Agent` и `@` используй `name`
+(`<dept>-head`). Глава — Pi-агент с вложенным `Agent`: простую задачу координатор отдаёт worker
+напрямую, глава подключается для координации и приёмки.
+
 Каталог skill обязан совпадать с его `name`: pi-subagents предзагружает регламент роли по
 `skills:` и ищет каталог с таким именем, а не по frontmatter. Поэтому роль без префикса отдела
 (`worker`) одновременно нарушила бы уникальность имён и предзагрузку.
 
 Pi-адаптер — единственное место, где закреплена модель и ограничены инструменты: `tools:` задаёт
 allowlist, `extensions: false` отключает расширения и `skills: <name>` предзагружает регламент
-роли в system prompt. Главному координатору не нужно знать пути к `SKILL.md`.
+роли в system prompt. `allowed_subagents` даёт главе только вложенный `Agent` и только для ролей
+её отдела; главному координатору не нужно знать пути к `SKILL.md`.
 
 ## Использование
 
@@ -101,8 +111,9 @@ allowlist, `extensions: false` отключает расширения и `skill
 ```
 
 Главный координатор начинает с самой дешёвой достаточной роли: понятную небольшую инженерную
-задачу выполняет `integration-worker` напрямую с одним focused gate. `integration-lead`
-подключается для нескольких швов, неоднозначного решения или независимой приёмки;
+задачу выполняет `integration-worker` напрямую с одним focused gate. `integration-head`
+(Дядя Боб) подключается для нескольких швов, неоднозначного решения или независимой приёмки:
+глава планирует и запускает `integration-worker`/`integration-reviewer`, затем возвращает итог.
 `integration-reviewer` — по запросу или при риске. Отделы и их роли описаны в
 `departments/<name>/README.md`; роли, которых там нет, не запускаются.
 
@@ -110,24 +121,26 @@ Commit, push, PR, публикация и внешние действия не �
 
 ## Отделы
 
-| Отдел | Статус | Роли |
-|---|---|---|
-| [integration](departments/integration/README.md) | работает | `integration-lead`, `integration-worker`, `integration-reviewer` |
-| [seo](departments/seo/README.md) | заготовка | роли не определены, задачи не маршрутизируются |
+| Отдел | Статус | Глава | Роли |
+|---|---|---|---|
+| [integration](departments/integration/README.md) | работает | Дядя Боб (`integration-head`) | `integration-worker`, `integration-reviewer` |
+| [seo](departments/seo/README.md) | заготовка | нет до появления ролей | роли не определены, задачи не маршрутизируются |
 
 ## Новый отдел
 
 Готовый пример со всеми файлами — [`departments/EXAMPLE.md`](departments/EXAMPLE.md). Контракт и
 правила имён — [`departments/README.md`](departments/README.md).
 
-1. Согласуй мандат, роли и ожидаемые результаты. Имя отдела — короткое латиницей: `docs`.
-2. `departments/<name>/README.md`: разделы `Зона ответственности`, `Роли`, `Быстрый маршрут`,
-   `Гейты`.
-3. `skills/<name>/<name>-<role>/SKILL.md` на каждую роль: `name: <name>-<role>`, рабочий
-   `description`. Каталог обязан совпадать с `name`.
-4. `agents/<name>-<role>.md` — только для ролей, которые запускает `Agent` (обычно worker или
-   reviewer, не lead): `name` = имя файла, `skills: <name>-<role>`, `model:`, `extensions: false`,
-   `tools:` с нужным allowlist.
+1. Согласуй мандат, роли, имя главы и ожидаемые результаты. Имя отдела — короткое латиницей:
+   `docs`, имя главы — человеческое имя, его задаёт пользователь.
+2. `departments/<name>/README.md`: разделы `Зона ответственности`, `Глава`, `Роли`,
+   `Быстрый маршрут`, `Гейты`.
+3. `skills/<name>/<name>-head/SKILL.md` для главы и `skills/<name>/<name>-<role>/SKILL.md` на
+   каждую роль: `name` совпадает с каталогом, рабочий `description`.
+4. `agents/<name>-head.md` — обязательно для отдела с ролями: `display_name`, `allowed_subagents`
+   только своего отдела. Затем `agents/<name>-<role>.md` для ролей, которые запускает `Agent`:
+   `name` = имя файла, `skills: <name>-<role>`, `model:`, `extensions: false`, `tools:` с нужным
+   allowlist.
 5. Отдел в «Выбор отдела» и «Отделы» в `skills/departments/SKILL.md`, строка в таблице выше.
 6. `(cd .agents && ./scripts/check-kit.sh)`, затем pi из корня проекта: `/agents` и skills.
 7. Одна реальная задача отдела — до объявления ролей рабочими.
@@ -138,8 +151,9 @@ Commit, push, PR, публикация и внешние действия не �
 
 ```bash
 (cd .agents && ./scripts/check-kit.sh)
-.agents/skills/integration/integration-lead/scripts/test-stage-snapshot.sh
+.agents/skills/integration/integration-head/scripts/test-stage-snapshot.sh
 ```
 
 `check-kit.sh` проверяет имена и расположение skills, соответствие `agents/*.md` своим skills,
-обязательные поля адаптеров, связь отделов с `skills/` и ссылки в README отделов.
+обязательные поля адаптеров, главу и её `allowed_subagents`, связь отделов с `skills/` и ссылки
+в README отделов.
