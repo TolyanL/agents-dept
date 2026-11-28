@@ -1,80 +1,145 @@
-# Отдел агентов для pi
+# Система отделов агентов
 
-Переносимый комплект для Git-проекта. [lead](skills/lead/SKILL.md) координирует работу и
-согласует план с человеком. [worker](agents/worker.md) исполняет утверждённый этап, а
-[reviewer](agents/reviewer.md) независимо проверяет снимок, ничего не редактируя. Worker
-закреплён за `commandcode/deepseek/deepseek-v4.1-flash`, reviewer — за `a6api/gpt-6.2-sol`.
-Lead использует модель основной сессии pi. Сам комплект не является местом автоматического
-обнаружения.
+Комплект для pi: главный координатор [`departments`](skills/departments/SKILL.md) выбирает отдел,
+запускает его роли и отдаёт пользователю один результат. Отдел — это мандат
+(`departments/<name>/README.md`, контракт — [`departments/README.md`](departments/README.md)) плюс
+регламенты ролей в `skills/<name>/` и Pi-адаптеры в `agents/`.
 
-## Активация в проекте
+Сейчас работает отдел [интеграции](departments/integration/README.md), [SEO](departments/seo/README.md) —
+заготовка без ролей.
 
-1. Открой терминал в корне целевого Git-проекта. Нужны pi и `@tintinweb/pi-subagents` для
-   инструмента `Agent`. Если расширения нет, установи его в проект:
-   `pi install npm:@tintinweb/pi-subagents@0.26.3 -l`. Проверь проектные ресурсы перед
-   предоставлением доверия.
-2. Убедись, что имена `lead`, `worker` и `reviewer` не конфликтуют с подключёнными
-   определениями. Задай `KIT` абсолютным путём к этому комплекту и выполни в Bash из корня
-   проекта:
+## Установка
+
+Репозиторий и есть каталог `.agents` проекта. Из корня проекта:
 
 ```bash
-(
-  set -eu
-  KIT=/absolute/path/to/agents-dept
-  for dst in .pi/skills/lead .pi/agents/worker.md .pi/agents/reviewer.md; do
-    if [ -e "$dst" ] || [ -L "$dst" ]; then
-      printf 'Путь уже занят: %s\n' "$dst" >&2
-      exit 1
-    fi
-  done
-  mkdir -p .pi/skills/lead .pi/agents
-  cp -R "$KIT/skills/lead/." .pi/skills/lead/
-  cp "$KIT/agents/worker.md" "$KIT/agents/reviewer.md" .pi/agents/
-)
+git clone git@github.com:TolyanL/agents-dept.git .agents
 ```
 
-3. Открой новую сессию pi в проекте. В `/agents` → `Agent types` проверь точные имена,
-   модели и инструменты обеих ролей. Если роль или модель отсутствует, показан fallback или
-   есть конфликт, не запускай задачу. Для перечитывания ресурсов в активной сессии используй
-   `/reload`.
-4. Явно вызови скилл координатора в основной сессии, например:
+Pi обнаруживает содержимое автоматически:
+
+| Каталог | Кто читает | Область |
+|---|---|---|
+| `.agents/skills/**/SKILL.md` | pi (Agent Skills), включая родительские каталоги | проект |
+| `.agents/agents/*.md` | pi-subagents | только текущий каталог |
+
+Открой pi в корне проекта и подтверди доверие проекту: без него Pi не читает `.agents/skills`.
+Затем `/reload` или новая сессия. Проверь:
+
+- `/skill:departments` доступен;
+- `/agents` → `Agent types`: `integration-worker` и `integration-reviewer` с закреплёнными
+  моделями (`commandcode/deepseek/deepseek-v4.1-flash`, `a6api/gpt-6.2-sol`).
+
+Запускай pi из корня проекта: из подкаталога skills найдутся, а роли — нет. Если роль или модель
+недоступна, не подменяй её молча.
+
+Требования: pi, `@tintinweb/pi-subagents` для инструмента `Agent` (если его нет:
+`pi install npm:@tintinweb/pi-subagents`), `bash` и `git` для snapshot-скриптов.
+
+Обновление — `git -C .agents pull`.
+
+### Глобально, для всех проектов
+
+```bash
+git clone git@github.com/TolyanL/agents-dept.git ~/.agents
+ln -s ~/.agents/agents ~/.pi/agent/agents
+```
+
+Skills читаются из `~/.agents/skills` автоматически, а глобальные роли pi-subagents берёт только
+из `~/.pi/agent/agents`. Если каталог уже существует, слинкуй файлы из `~/.agents/agents/`. Если
+`~/.agents` занят другим набором skills, объедини каталоги или держи этот набор только в проектах.
+Главный координатор сам находит корень набора: `.agents`, иначе `~/.agents`.
+
+### В командном репозитории
+
+```bash
+git submodule add git@github.com:TolyanL/agents-dept.git .agents
+```
+
+Иначе добавь `.agents/` в `.gitignore`. Набор ожидает, что `.agents` — его корень: если у проекта
+уже есть собственный `.agents/skills`, перенеси эти навыки в `.pi/skills` (стандартный проектный
+каталог pi).
+
+## Структура
 
 ```text
-/skill:lead Добавь проверку пустого ввода. Сначала предложи план и дождись моего утверждения.
+.agents/
+├── skills/
+│   ├── departments/SKILL.md              # главный координатор, name: departments
+│   └── integration/                      # отдел
+│       ├── integration-lead/SKILL.md     # name: integration-lead + scripts/
+│       ├── integration-worker/SKILL.md   # name: integration-worker
+│       └── integration-reviewer/SKILL.md # name: integration-reviewer
+├── agents/                               # Pi-адаптеры, плоский каталог
+│   ├── integration-worker.md
+│   └── integration-reviewer.md
+├── departments/
+│   ├── README.md                         # контракт отдела и чеклист
+│   ├── EXAMPLE.md                        # пример отдела со всеми файлами
+│   ├── integration/README.md
+│   └── seo/README.md
+├── scripts/check-kit.sh
+└── README.md
 ```
 
-Lead сначала предлагает общий план, затем запускает роли и ведёт работу до приёмки. Он
-сообщает краткий прогресс между этапами, не запрашивая повторного разрешения, если человек
-не отметил эту точку как gate. Commit, push и PR не выполняются без отдельного разрешения.
+Соглашения: каталог skill — его полное имя (`integration-worker`), `name` — `<dept>-<role>`,
+Pi-адаптер — `agents/<dept>-<role>.md` с `skills: <dept>-<role>`. Имена глобальны, поэтому префикс
+отдела обязателен. `agents/` плоский: pi-subagents читает только `*.md` верхнего уровня.
 
-## Снимки этапов
+Каталог skill обязан совпадать с его `name`: pi-subagents предзагружает регламент роли по
+`skills:` и ищет каталог с таким именем, а не по frontmatter. Поэтому роль без префикса отдела
+(`worker`) одновременно нарушила бы уникальность имён и предзагрузку.
 
-Скрипты находятся в `skills/lead/scripts/`. `stage-snapshot.sh` сохраняет изолированное
-состояние этапа и не меняет Git index. Он учитывает новые, изменённые и удалённые файлы,
-исключает ignored paths, создаёт короткое summary и полный patch, копирует логи/evidence.
-Каждый этап имеет собственную начальную базу. После исправлений `refresh` создаёт новую
-версию снимка; прежний review после этого недействителен.
+Pi-адаптер — единственное место, где закреплена модель и ограничены инструменты: `tools:` задаёт
+allowlist, `extensions: false` отключает расширения и `skills: <name>` предзагружает регламент
+роли в system prompt. Главному координатору не нужно знать пути к `SKILL.md`.
 
-Запускай из корня проекта с существующим Git-ignored run dir или путём вне репозитория:
+## Использование
+
+```text
+/skill:departments Добавь проверку пустого ввода. Сначала предложи план и дождись моего утверждения.
+```
+
+Главный координатор начинает с самой дешёвой достаточной роли: понятную небольшую инженерную
+задачу выполняет `integration-worker` напрямую с одним focused gate. `integration-lead`
+подключается для нескольких швов, неоднозначного решения или независимой приёмки;
+`integration-reviewer` — по запросу или при риске. Отделы и их роли описаны в
+`departments/<name>/README.md`; роли, которых там нет, не запускаются.
+
+Commit, push, PR, публикация и внешние действия не выполняются без отдельного разрешения.
+
+## Отделы
+
+| Отдел | Статус | Роли |
+|---|---|---|
+| [integration](departments/integration/README.md) | работает | `integration-lead`, `integration-worker`, `integration-reviewer` |
+| [seo](departments/seo/README.md) | заготовка | роли не определены, задачи не маршрутизируются |
+
+## Новый отдел
+
+Готовый пример со всеми файлами — [`departments/EXAMPLE.md`](departments/EXAMPLE.md). Контракт и
+правила имён — [`departments/README.md`](departments/README.md).
+
+1. Согласуй мандат, роли и ожидаемые результаты. Имя отдела — короткое латиницей: `docs`.
+2. `departments/<name>/README.md`: разделы `Зона ответственности`, `Роли`, `Быстрый маршрут`,
+   `Гейты`.
+3. `skills/<name>/<name>-<role>/SKILL.md` на каждую роль: `name: <name>-<role>`, рабочий
+   `description`. Каталог обязан совпадать с `name`.
+4. `agents/<name>-<role>.md` — только для ролей, которые запускает `Agent` (обычно worker или
+   reviewer, не lead): `name` = имя файла, `skills: <name>-<role>`, `model:`, `extensions: false`,
+   `tools:` с нужным allowlist.
+5. Отдел в «Выбор отдела» и «Отделы» в `skills/departments/SKILL.md`, строка в таблице выше.
+6. `(cd .agents && ./scripts/check-kit.sh)`, затем pi из корня проекта: `/agents` и skills.
+7. Одна реальная задача отдела — до объявления ролей рабочими.
+
+## Проверка
+
+Из корня проекта (набор в `.agents`; при глобальной установке — `~/.agents`):
 
 ```bash
-RUN=/absolute/path/to/ignored/run-dir
-mkdir -p "$RUN" "$RUN/logs"
-/path/to/lead/scripts/stage-snapshot.sh begin D --run "$RUN"
-# Выполни этап, сохрани логи команд в "$RUN/logs/".
-/path/to/lead/scripts/stage-snapshot.sh finish D --run "$RUN" \
-  --evidence rust-test="$RUN/logs/rust-test.log" \
-  --evidence clippy="$RUN/logs/clippy.log"
+(cd .agents && ./scripts/check-kit.sh)
+.agents/skills/integration/integration-lead/scripts/test-stage-snapshot.sh
 ```
 
-Передай reviewer пути к `$RUN/stages/D/summary.md` и `$RUN/stages/D/diff.patch`, а также
-нужным evidence. Не вставляй большие патчи и логи в контекст lead без необходимости. Для
-повторного ревью используй `refresh`, актуальные логи и свежую сессию reviewer. Скриншоты UI
-и другие ручные проверки передавай как `--evidence name=/absolute/path/to/file`; evidence в
-проекте должен быть Git-ignored.
-
-Требуются Bash и Git; дополнительных зависимостей нет. Проверка снимателя:
-
-```bash
-/path/to/lead/scripts/test-stage-snapshot.sh
-```
+`check-kit.sh` проверяет имена и расположение skills, соответствие `agents/*.md` своим skills,
+обязательные поля адаптеров, связь отделов с `skills/` и ссылки в README отделов.

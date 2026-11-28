@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+kit=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+failures=0
+
+fail() {
+  printf 'FAIL %s\n' "$*" >&2
+  failures=$((failures + 1))
+}
+
+frontmatter() {
+  awk -v key="$1" '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    NR > 1 && index($0, key ":") == 1 {
+      sub("^" key ":[ \t]*", "")
+      sub("\r$", "")
+      print
+      exit
+    }
+  ' "$2"
+}
+
+declare -A skill_of=()
+skills=0
+while IFS= read -r -d '' file; do
+  rel=${file#"$kit"/}
+  name=$(frontmatter name "$file")
+  description=$(frontmatter description "$file")
+  if [[ -z $name ]]; then
+    fail "$rel: нет name во frontmatter"
+    continue
+  fi
+  [[ -n $description ]] || fail "$rel: нет description во frontmatter"
+  [[ $name =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "$rel: name '$name' содержит недопустимые символы"
+  if [[ -n ${skill_of[$name]:-} ]]; then
+    fail "skill '$name' объявлен дважды: ${skill_of[$name]}, $rel"
+  else
+    skill_of[$name]=$rel
+  fi
+  skills=$((skills + 1))
+  case $rel in
+    skills/departments/SKILL.md)
+      [[ $name == departments ]] || fail "$rel: name должен быть departments"
+      ;;
+    skills/*/*/SKILL.md)
+      dept=${rel#skills/}
+      dept=${dept%%/*}
+      dir_name=${rel#skills/"$dept"/}
+      dir_name=${dir_name%%/*}
+      [[ $name == "$dir_name" ]] || fail "$rel: name '$name' должен совпадать с именем каталога '$dir_name'"
+      [[ $name == "$dept"-* ]] || fail "$rel: name '$name' должен начинаться с '$dept-'"
+      ;;
+    *)
+      fail "$rel: skill должен лежать в skills/departments/ или skills/<dept>/<name>/"
+      ;;
+  esac
+done < <(find "$kit/skills" -name SKILL.md -print0 | sort -z)
+
+departments=0
+for dir in "$kit"/departments/*/; do
+  [[ -d $dir ]] || continue
+  dept=$(basename "$dir")
+  rel=departments/$dept/README.md
+  departments=$((departments + 1))
+  if [[ ! -f $kit/$rel ]]; then
+    fail "$rel: отсутствует"
+    continue
+  fi
+  grep -q '^## Зона ответственности' "$kit/$rel" || fail "$rel: нет раздела 'Зона ответственности'"
+  grep -q '^## Роли' "$kit/$rel" || fail "$rel: нет раздела 'Роли'"
+  grep -q "departments/$dept/" "$kit/skills/departments/SKILL.md" \
+    || fail "departments/$dept не упомянут в skills/departments/SKILL.md"
+done
+
+for dir in "$kit"/skills/*/; do
+  [[ -d $dir ]] || continue
+  dept=$(basename "$dir")
+  [[ $dept == departments ]] && continue
+  readme=departments/$dept/README.md
+  if [[ ! -f $kit/$readme ]]; then
+    fail "skills/$dept: нет $readme"
+    continue
+  fi
+  for role_dir in "$dir"*/; do
+    [[ -f $role_dir/SKILL.md ]] || continue
+    role=$(basename "$role_dir")
+    grep -q "skills/$dept/$role/" "$kit/$readme" \
+      || fail "$readme не ссылается на skills/$dept/$role/"
+  done
+done
+
+agents=0
+for file in "$kit"/agents/*.md; do
+  [[ -f $file ]] || continue
+  rel=${file#"$kit"/}
+  base=$(basename "$file" .md)
+  name=$(frontmatter name "$file")
+  skills_field=$(frontmatter skills "$file")
+  model=$(frontmatter model "$file")
+  extensions=$(frontmatter extensions "$file")
+  agents=$((agents + 1))
+  [[ $name == "$base" ]] || fail "$rel: name '$name' не совпадает с именем файла"
+  [[ $name =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "$rel: name '$name' содержит недопустимые символы"
+  [[ -n ${skill_of[$name]:-} ]] || fail "$rel: нет skill с name '$name'"
+  [[ $skills_field == "$name" ]] || fail "$rel: skills '$skills_field' должен совпадать с name"
+  [[ -n $model ]] || fail "$rel: нет model"
+  [[ $extensions == false ]] || fail "$rel: нужен extensions: false"
+  dept=${name%%-*}
+  [[ -f $kit/departments/$dept/README.md ]] || fail "$rel: отдел '$dept' не найден в departments/"
+done
+
+for file in "$kit"/departments/*/README.md; do
+  [[ -f $file ]] || continue
+  rel=${file#"$kit"/}
+  while IFS= read -r path; do
+    [[ $path == *'<'* || $path == *'>'* || $path == *'*'* || $path == *'$'* ]] && continue
+    [[ $path == skills/* || $path == agents/* || $path == departments/* || $path == scripts/* ]] || continue
+    [[ -e $kit/$path ]] || fail "$rel: ссылка на отсутствующий путь '$path'"
+  done < <(grep -o '`[^`]*`' "$file" | tr -d '`')
+done
+
+if ((failures > 0)); then
+  printf 'FAILED: %d\n' "$failures" >&2
+  exit 1
+fi
+printf 'OK: %d skills, %d отделов, %d агентов\n' "$skills" "$departments" "$agents"
