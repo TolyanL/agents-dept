@@ -2,8 +2,11 @@
 
 Рабочий пример добавления отдела с главой и одним работником. Значения — образец, а не часть
 набора: валидатор не читает этот файл, он проверяет `departments/*/README.md`,
-`skills/**/SKILL.md` и `agents/*.md`. Замени `docs`, `docs-head`, `docs-worker` и имя главы
-своими значениями.
+`skills/**/SKILL.md` и `agents/*.md`. Замени `docs`, `docs-head`, `docs-worker`, `knuth` и имя
+главы своими значениями.
+
+Имя главы — реальный человек из области отдела; в примере это Дональд Кнут, известный работами по
+literate programming и TeX.
 
 Что появляется:
 
@@ -11,7 +14,7 @@
 departments/docs/README.md            # мандат, глава, роли
 skills/docs/docs-head/SKILL.md        # регламент главы, каталог = name
 skills/docs/docs-worker/SKILL.md      # регламент worker, каталог = name
-agents/docs-head.md                   # Pi-адаптер главы: display_name + allowed_subagents
+agents/knuth.md                       # Pi-адаптер главы: name=knuth, skills=docs-head
 agents/docs-worker.md                 # Pi-адаптер worker
 ```
 
@@ -30,20 +33,21 @@ agents/docs-worker.md                 # Pi-адаптер worker
 
 ## Глава
 
-Мария — `docs-head`, адаптер `agents/docs-head.md`. Планирует работу, запускает `docs-worker` и
-принимает результат. Модель — `a6api/gpt-6.2-sol`.
+Дональд Кнут — `knuth`, адаптер `agents/knuth.md`; регламент `skills/docs/docs-head/SKILL.md`.
+Известен работами по literate programming и TeX. Нативно запускается через `@knuth`. Планирует
+работу, запускает `docs-worker` и принимает результат. Модель — `a6api/gpt-6.2-sol`.
 
 ## Роли
 
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
-| head (Мария) | `skills/docs/docs-head/SKILL.md` | `agents/docs-head.md` | `a6api/gpt-6.2-sol` |
+| head (Дональд Кнут) | `skills/docs/docs-head/SKILL.md` | `agents/knuth.md` | `a6api/gpt-6.2-sol` |
 | worker | `skills/docs/docs-worker/SKILL.md` | `agents/docs-worker.md` | `commandcode/deepseek/deepseek-v4.1-flash` |
 
 ## Быстрый маршрут
 
 Одна страница или правка по готовому брифу — `docs-worker` напрямую с одним гейтом: ссылки,
-факты, орфография. `docs-head` (Мария) — для нескольких страниц, неоднозначного брифа или приёмки.
+факты, орфография. `knuth` (Дональд Кнут) — для нескольких страниц, неоднозначного брифа или приёмки.
 
 ## Гейты
 
@@ -55,13 +59,13 @@ agents/docs-worker.md                 # Pi-адаптер worker
 ```markdown
 ---
 name: docs-head
-description: Мария — глава отдела документации, планирует работу, запускает docs-worker и принимает результат.
+description: Дональд Кнут — глава отдела документации, планирует работу, запускает docs-worker и принимает результат.
 ---
 
-# Глава отдела документации: Мария
+# Глава отдела документации: Дональд Кнут
 
 Ты глава отдела. Запускаешь `docs-worker` через вложенный `Agent`, проверяешь результат и
-возвращаешь итог координатору. Документацию сама не пишешь.
+возвращаешь итог координатору. Документацию сам не пишешь.
 
 - Планируй работу по брифу и owned paths: `docs/`, `README.md`, `CHANGELOG.md`.
 - Дай worker цель, источники, границы и один гейт: ссылки, факты, орфография.
@@ -69,13 +73,13 @@ description: Мария — глава отдела документации, п
 - Не делай commit, push и публикацию без разрешения.
 ```
 
-## 3. Pi-адаптер главы — `agents/docs-head.md`
+## 3. Pi-адаптер главы — `agents/knuth.md`
 
 ```markdown
 ---
-name: docs-head
-display_name: Мария
-description: Мария — глава отдела документации, планирует и запускает worker через Agent, принимает результат.
+name: knuth
+display_name: Дональд Кнут
+description: Дональд Кнут — глава отдела документации, планирует и запускает worker через Agent, принимает результат.
 model: a6api/gpt-6.2-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: docs-worker
@@ -86,14 +90,15 @@ inherit_context: false
 isolation: off
 ---
 
-Ты Мария, глава отдела документации. Управляй `docs-worker` через вложенный `Agent` и не пиши
-документацию сама. Регламент главы предзагружен навыком `docs-head`; если его нет в контексте,
+Ты Дональд Кнут, глава отдела документации. Управляй `docs-worker` через вложенный `Agent` и не
+пиши документацию сам. Регламент главы предзагружен навыком `docs-head`; если его нет в контексте,
 верни `BLOCKED`. Сдай координатору короткий итог и не выполняй commit, push или публикацию.
 ```
 
 Глава — Pi-агент, а не регламент в основной сессии: `allowed_subagents` даёт ей вложенный
-`Agent`, а `tools` без `edit` и `write` не даёт править файлы самой. Имя из `display_name` должно
-быть и в разделе `## Глава` README отдела.
+`Agent`, а `tools` без `edit` и `write` не позволяет главе править файлы. `name: knuth` — ASCII
+@-хэндл, `skills: docs-head` — регламент главы; именно `@knuth` запускает главу, а `@Дональд Кнут`
+невозможен из-за кириллицы и пробела. Имя из `display_name` должно быть в разделе `## Глава`.
 
 ## 4. Регламент worker — `skills/docs/docs-worker/SKILL.md`
 
@@ -145,12 +150,12 @@ isolation: off
 В `skills/departments/SKILL.md`:
 
 - в «Выбор отдела»: `Документация, README, changelog → docs`;
-- в «Отделы»: `departments/docs/` — документация продукта; глава — Мария (`docs-head`).
+- в «Отделы»: `departments/docs/` — документация продукта; глава — Дональд Кнут (`knuth`).
 
 В `README.md` — строку в таблице «Отделы»:
 
 ```markdown
-| [docs](departments/docs/README.md) | работает | Мария (`docs-head`) | `docs-worker` |
+| [docs](departments/docs/README.md) | работает | Дональд Кнут (`knuth`) | `docs-worker` |
 ```
 
 Валидатор проверяет упоминание отдела в `skills/departments/SKILL.md`, поэтому без этой правки
@@ -162,8 +167,8 @@ isolation: off
 (cd .agents && ./scripts/check-kit.sh)
 ```
 
-Затем pi из корня проекта: `/agents` → `Agent types` (там должны быть `docs-head` с именем
-«Мария» и `docs-worker`) и список skills (там должны быть `docs-head` и `docs-worker`). После
+Затем pi из корня проекта: `/agents` → `Agent types` (там должны быть `knuth` с именем
+«Дональд Кнут» и `docs-worker`) и список skills (там должны быть `docs-head` и `docs-worker`). После
 этого проведи одну реальную задачу отдела, прежде чем считать роли рабочими.
 
 ## Частые ошибки
@@ -171,16 +176,19 @@ isolation: off
 - Каталог skill не совпадает с `name`: `skills/docs/worker/SKILL.md` с `name: docs-worker` не
   предзагрузится — pi-subagents ищет каталог по имени из `skills:`.
 - Имя без префикса отдела (`worker`): конфликт с другими отделами, валидатор его отклонит.
-- У главы нет `display_name` или `allowed_subagents`: валидатор упадёт, а роль не сможет
-  запускать работников.
+- У главы нет `display_name`, `allowed_subagents` или `skills:` не указывает на `<dept>-head`:
+  валидатор упадёт, а роль не сможет запускать работников.
+- `name` главы не ASCII или совпадает с другим агентом: `@`-запуск не заработает.
 - `allowed_subagents: all` или роль другого отдела: запрещено, глава управляет только своим
   отделом.
 - `allowed_subagents` у worker или reviewer: делегирует только глава.
-- Глава с `edit`/`write` в `tools`: глава планирует и проверяет, но не пишет сама.
+- Глава с `edit`/`write` в `tools`: глава планирует и проверяет, но не пишет код.
 - Нет `model:` или `extensions: false` в адаптере: валидатор упадёт, а роль получит лишние
   инструменты расширений.
-- `agents/docs-head.md` положен в подкаталог: pi-subagents читает только `*.md` верхнего уровня.
+- `agents/knuth.md` положен в подкаталог: pi-subagents читает только `*.md` верхнего уровня.
 - В README отдела нет разделов `## Глава` или `## Роли`: валидатор упадёт.
 - Имя из `display_name` не упомянуто в README отдела: валидатор упадёт.
 - `description` с `: ` без кавычек: YAML ломается, и агент молча пропускается. Пиши тире,
   запятую или заключай значение в кавычки.
+- Вымышленное имя главы или имя без связи с областью: правило отдела требует реального человека
+  из области; связь укажи в разделе `## Глава`.

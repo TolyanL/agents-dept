@@ -80,8 +80,6 @@ for dir in "$kit"/departments/*/; do
     grep -q '^## Глава' "$kit/$rel" || fail "$rel: нет раздела 'Глава'"
     [[ -f $kit/skills/$dept/$dept-head/SKILL.md ]] \
       || fail "$dept: нет регламента главы skills/$dept/$dept-head/SKILL.md"
-    [[ -f $kit/agents/$dept-head.md ]] \
-      || fail "$dept: нет адаптера главы agents/$dept-head.md"
   fi
 done
 
@@ -104,6 +102,8 @@ done
 
 agents=0
 heads=0
+declare -A head_for=()
+declare -A agent_of=()
 for file in "$kit"/agents/*.md; do
   [[ -f $file ]] || continue
   rel=${file#"$kit"/}
@@ -116,10 +116,21 @@ for file in "$kit"/agents/*.md; do
   display_name=$(frontmatter display_name "$file")
   allowed=$(frontmatter allowed_subagents "$file")
   agents=$((agents + 1))
+
+  is_head=0
+  dept=
+  if [[ $skills_field == *-head ]]; then
+    head_dept=${skills_field%-head}
+    if [[ -f $kit/departments/$head_dept/README.md ]]; then
+      is_head=1
+      dept=$head_dept
+    fi
+  fi
+  [[ -n $dept ]] || dept=${name%%-*}
+
+  [[ $name != main ]] || fail "$rel: name 'main' зарезервирован для основного чата"
   [[ $name == "$base" ]] || fail "$rel: name '$name' не совпадает с именем файла"
   [[ $name =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "$rel: name '$name' содержит недопустимые символы"
-  [[ -n ${skill_of[$name]:-} ]] || fail "$rel: нет skill с name '$name'"
-  [[ $skills_field == "$name" ]] || fail "$rel: skills '$skills_field' должен совпадать с name"
   [[ -n $description ]] || fail "$rel: нет description"
   case $description in
     \"*|\'*) ;;
@@ -127,15 +138,25 @@ for file in "$kit"/agents/*.md; do
   esac
   [[ -n $model ]] || fail "$rel: нет model"
   [[ $extensions == false ]] || fail "$rel: нужен extensions: false"
-  dept=${name%%-*}
-  [[ -f $kit/departments/$dept/README.md ]] || fail "$rel: отдел '$dept' не найден в departments/"
-  if [[ $name == "$dept-head" ]]; then
-    heads=$((heads + 1))
+  if [[ -n ${agent_of[$name]:-} ]]; then
+    fail "$rel: name '$name' уже объявлен в ${agent_of[$name]}"
+  else
+    agent_of[$name]=$rel
+  fi
+
+  if ((is_head)); then
+    [[ -n ${skill_of[$skills_field]:-} ]] || fail "$rel: нет skill с name '$skills_field'"
     [[ -n $display_name ]] || fail "$rel: у главы нет display_name"
     [[ -n $allowed ]] || fail "$rel: у главы нет allowed_subagents"
     case $allowed in
       all|'*'|true) fail "$rel: allowed_subagents не может быть '$allowed'" ;;
     esac
+    if [[ -n ${head_for[$dept]:-} ]]; then
+      fail "$rel: у отдела '$dept' уже есть глава ${head_for[$dept]}"
+    else
+      head_for[$dept]=$name
+    fi
+    heads=$((heads + 1))
     IFS=',' read -ra children <<< "$allowed"
     for child in "${children[@]}"; do
       child=${child#"${child%%[![:space:]]*}"}
@@ -150,12 +171,25 @@ for file in "$kit"/agents/*.md; do
       [[ -f $kit/agents/$child.md ]] || fail "$rel: allowed_subagents '$child': нет agents/$child.md"
     done
     if [[ -n $display_name ]]; then
-      grep -qF "$display_name" "$kit/departments/$dept/README.md" \
-        || fail "$rel: имя '$display_name' не упомянуто в departments/$dept/README.md"
+      head_section=$(awk '/^## Глава/{on=1; next} /^## /{on=0} on' \
+        "$kit/departments/$dept/README.md")
+      printf '%s\n' "$head_section" | grep -qF "$display_name" \
+        || fail "$rel: имя '$display_name' не упомянуто в разделе 'Глава' departments/$dept/README.md"
     fi
-  elif [[ -n $allowed ]]; then
-    fail "$rel: allowed_subagents разрешён только главе"
+  else
+    [[ -n ${skill_of[$name]:-} ]] || fail "$rel: нет skill с name '$name'"
+    [[ $skills_field == "$name" ]] || fail "$rel: skills '$skills_field' должен совпадать с name"
+    [[ -f $kit/departments/$dept/README.md ]] || fail "$rel: отдел '$dept' не найден в departments/"
+    [[ -z $allowed ]] || fail "$rel: allowed_subagents разрешён только главе"
   fi
+done
+
+for dir in "$kit"/departments/*/; do
+  [[ -d $dir ]] || continue
+  dept=$(basename "$dir")
+  [[ -d $kit/skills/$dept ]] || continue
+  [[ -n ${head_for[$dept]:-} ]] \
+    || fail "$dept: нет адаптера главы с skills: '$dept-head'"
 done
 
 for file in "$kit"/departments/*/README.md; do

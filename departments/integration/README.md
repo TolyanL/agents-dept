@@ -8,22 +8,24 @@
 
 ## Глава
 
-Дядя Боб — `integration-head`, адаптер `agents/integration-head.md`. Планирует работу отдела,
-запускает `integration-worker` и `integration-reviewer` через вложенный `Agent` и принимает
-результат. Модель — `a6api/gpt-6.2-sol`.
+Дядя Боб (Роберт Мартин) — `uncle-bob`, адаптер `agents/uncle-bob.md`; регламент
+`skills/integration/integration-head/SKILL.md`. Известен работами по чистой архитектуре и практике
+разработки. Нативно запускается через `@uncle-bob`. Планирует работу отдела, запускает
+`integration-worker` и `integration-reviewer` через вложенный `Agent` и принимает результат.
+Модель — `a6api/gpt-6.2-sol`.
 
 ## Роли
 
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
-| head (Дядя Боб) | `skills/integration/integration-head/SKILL.md` | `agents/integration-head.md` | `a6api/gpt-6.2-sol` |
+| head (Дядя Боб) | `skills/integration/integration-head/SKILL.md` | `agents/uncle-bob.md` | `a6api/gpt-6.2-sol` |
 | worker | `skills/integration/integration-worker/SKILL.md` | `agents/integration-worker.md` | `commandcode/deepseek/deepseek-v4.1-flash` |
 | reviewer | `skills/integration/integration-reviewer/SKILL.md` | `agents/integration-reviewer.md` | `a6api/gpt-6.2-sol` |
 
 ## Быстрый маршрут
 
 Для одной небольшой задачи глава отдела не нужен: координатор напрямую запускает
-`integration-worker` с целью, owned paths и одним focused gate. `integration-head` (Дядя Боб)
+`integration-worker` с целью, owned paths и одним focused gate. `uncle-bob` (Дядя Боб)
 подключается для нескольких швов, неоднозначного решения или независимой приёмки: глава
 планирует, запускает worker/reviewer и возвращает итог. `integration-reviewer` запускается по
 запросу или при повышенном риске: публичный контракт, security, миграции, широкая интеграция.

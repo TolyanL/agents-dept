@@ -6,7 +6,8 @@
 глава, регламенты ролей в `skills/<name>/` и Pi-адаптеры в `agents/`.
 
 Сейчас работает отдел [разработки и интеграции](departments/integration/README.md), глава —
-Дядя Боб (`integration-head`). [SEO](departments/seo/README.md) — заготовка без ролей и главы.
+Дядя Боб (Роберт Мартин) в роли `uncle-bob`. [SEO](departments/seo/README.md) — заготовка
+без ролей и главы.
 
 ## Установка
 
@@ -27,7 +28,7 @@ Pi обнаруживает содержимое автоматически:
 Затем `/reload` или новая сессия. Проверь:
 
 - `/skill:departments` доступен;
-- `/agents` → `Agent types`: `integration-head` (Дядя Боб), `integration-worker` и
+- `/agents` → `Agent types`: `uncle-bob` (Дядя Боб), `integration-worker` и
   `integration-reviewer` с закреплёнными моделями (`a6api/gpt-6.2-sol`,
   `commandcode/deepseek/deepseek-v4.1-flash`).
 
@@ -70,11 +71,11 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 ├── skills/
 │   ├── departments/SKILL.md              # главный координатор, name: departments
 │   └── integration/                      # отдел
-│       ├── integration-head/SKILL.md     # name: integration-head (Дядя Боб) + scripts/
+│       ├── integration-head/SKILL.md     # регламент главы, name: integration-head + scripts/
 │       ├── integration-worker/SKILL.md   # name: integration-worker
 │       └── integration-reviewer/SKILL.md # name: integration-reviewer
 ├── agents/                               # Pi-адаптеры, плоский каталог
-│   ├── integration-head.md               # display_name: Дядя Боб, allowed_subagents
+│   ├── uncle-bob.md                      # name: uncle-bob, display_name: Дядя Боб
 │   ├── integration-worker.md
 │   └── integration-reviewer.md
 ├── departments/
@@ -90,10 +91,10 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 Pi-адаптер — `agents/<dept>-<role>.md` с `skills: <dept>-<role>`. Имена глобальны, поэтому префикс
 отдела обязателен. `agents/` плоский: pi-subagents читает только `*.md` верхнего уровня.
 
-Глава отдела — роль `head`: адаптер `agents/<dept>-head.md` с `display_name` (человеческое имя,
-метка UI) и `allowed_subagents` (только роли своего отдела). Для `Agent` и `@` используй `name`
-(`<dept>-head`). Глава — Pi-агент с вложенным `Agent`: простую задачу координатор отдаёт worker
-напрямую, глава подключается для координации и приёмки.
+Глава отдела — роль `head`: регламент `skills/<dept>/<dept>-head/SKILL.md` и адаптер
+`agents/<handle>.md`. В адаптере `name` — уникальный ASCII @-хэндл (`uncle-bob`), `skills:`
+указывает на `<dept>-head`, `display_name` — человеческое имя. `@uncle-bob` запускает главу.
+Это исключение из правила «адаптер = skill»: у остальных ролей `name` = `skills:`.
 
 Каталог skill обязан совпадать с его `name`: pi-subagents предзагружает регламент роли по
 `skills:` и ищет каталог с таким именем, а не по frontmatter. Поэтому роль без префикса отдела
@@ -111,11 +112,14 @@ allowlist, `extensions: false` отключает расширения и `skill
 ```
 
 Главный координатор начинает с самой дешёвой достаточной роли: понятную небольшую инженерную
-задачу выполняет `integration-worker` напрямую с одним focused gate. `integration-head`
+задачу выполняет `integration-worker` напрямую с одним focused gate. `uncle-bob`
 (Дядя Боб) подключается для нескольких швов, неоднозначного решения или независимой приёмки:
 глава планирует и запускает `integration-worker`/`integration-reviewer`, затем возвращает итог.
 `integration-reviewer` — по запросу или при риске. Отделы и их роли описаны в
 `departments/<name>/README.md`; роли, которых там нет, не запускаются.
+
+Глава доступна напрямую: `@uncle-bob ...` — нативный mention. Кириллица и пробелы в `@` не
+поддерживаются, поэтому имя для `@` — ASCII-хэндл, а `display_name` остаётся «Дядя Боб».
 
 Commit, push, PR, публикация и внешние действия не выполняются без отдельного разрешения.
 
@@ -123,7 +127,7 @@ Commit, push, PR, публикация и внешние действия не �
 
 | Отдел | Статус | Глава | Роли |
 |---|---|---|---|
-| [integration](departments/integration/README.md) | работает | Дядя Боб (`integration-head`) | `integration-worker`, `integration-reviewer` |
+| [integration](departments/integration/README.md) | работает | Дядя Боб (`uncle-bob`) | `integration-worker`, `integration-reviewer` |
 | [seo](departments/seo/README.md) | заготовка | нет до появления ролей | роли не определены, задачи не маршрутизируются |
 
 ## Новый отдел
@@ -132,15 +136,16 @@ Commit, push, PR, публикация и внешние действия не �
 правила имён — [`departments/README.md`](departments/README.md).
 
 1. Согласуй мандат, роли, имя главы и ожидаемые результаты. Имя отдела — короткое латиницей:
-   `docs`, имя главы — человеческое имя, его задаёт пользователь.
+   `docs`. Глава получает имя реального человека, связанного с деятельностью отдела; псевдоним
+   допустим, если он узнаваем. Имя утверждает пользователь.
 2. `departments/<name>/README.md`: разделы `Зона ответственности`, `Глава`, `Роли`,
    `Быстрый маршрут`, `Гейты`.
 3. `skills/<name>/<name>-head/SKILL.md` для главы и `skills/<name>/<name>-<role>/SKILL.md` на
    каждую роль: `name` совпадает с каталогом, рабочий `description`.
-4. `agents/<name>-head.md` — обязательно для отдела с ролями: `display_name`, `allowed_subagents`
-   только своего отдела. Затем `agents/<name>-<role>.md` для ролей, которые запускает `Agent`:
-   `name` = имя файла, `skills: <name>-<role>`, `model:`, `extensions: false`, `tools:` с нужным
-   allowlist.
+4. `agents/<handle>.md` — обязательно для отдела с ролями: `name: <handle>`,
+   `skills: <name>-head`, `display_name`, `allowed_subagents` только своего отдела. Затем
+   `agents/<name>-<role>.md` для ролей, которые запускает `Agent`: `name` = имя файла,
+   `skills: <name>-<role>`, `model:`, `extensions: false`, `tools:` с нужным allowlist.
 5. Отдел в «Выбор отдела» и «Отделы» в `skills/departments/SKILL.md`, строка в таблице выше.
 6. `(cd .agents && ./scripts/check-kit.sh)`, затем pi из корня проекта: `/agents` и skills.
 7. Одна реальная задача отдела — до объявления ролей рабочими.
