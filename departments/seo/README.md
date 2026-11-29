@@ -45,6 +45,7 @@ Mr. T — `mrt`, адаптер `agents/mrt.md`; регламент `skills/seo/
 - Конкуренты — `skills/seo/seo-researcher/references/competitors.md`.
 - Тема и выдача — `skills/seo/seo-researcher/references/topic.md`.
 - Сервисы сбора: Мутаген — `skills/seo/references/mutagen.md`.
+- Сервисы сбора: Вордстат — `skills/seo/references/wordstat.md`.
 
 Источники семантики: `https://mutagen.ru/` и `https://wordstat.yandex.ru/` для RU,
 `https://www.semrush.com/` для зарубежных рынков. keyso — после подключения MCP в виртуальной
@@ -88,7 +89,7 @@ Cookie профиля переживают перезапуск: `session`, `use
 
 Semrush-аккаунт меняется: пока его нет, semanticist работает по Мутагену и Вордстату и отмечает
 пробел в `summary.md`, сам не логинится и не оплачивает. После покупки — вход в видимом окне и
-`scripts/seo-profile.sh backup`, чтобы новый логин попал в слепок.
+`skills/seo/seo-semanticist/scripts/seo-profile.sh` `backup`, чтобы новый логин попал в слепок.
 
 ## Быстрый маршрут
 
