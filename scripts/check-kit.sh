@@ -113,6 +113,7 @@ for file in "$kit"/agents/*.md; do
   skills_field=$(frontmatter skills "$file")
   model=$(frontmatter model "$file")
   extensions=$(frontmatter extensions "$file")
+  tools_field=$(frontmatter tools "$file")
   display_name=$(frontmatter display_name "$file")
   allowed=$(frontmatter allowed_subagents "$file")
   agents=$((agents + 1))
@@ -137,7 +138,15 @@ for file in "$kit"/agents/*.md; do
     *": "*) fail "$rel: description содержит ': ' без кавычек — YAML сломается" ;;
   esac
   [[ -n $model ]] || fail "$rel: нет model"
-  [[ $extensions == false ]] || fail "$rel: нужен extensions: false"
+  if [[ $extensions == false ]]; then
+    :
+  elif [[ $extensions == "[builtin:mcp, builtin:codemode]" &&
+          $tools_field == *codemode* &&
+          ( $tools_field == *mcp__bladebro__* || $tools_field == *mcp__bladebro_seo__* ) ]]; then
+    :
+  else
+    fail "$rel: extensions должен быть false; браузерной роли нужен [builtin:mcp, builtin:codemode] и codemode + mcp__bladebro* в tools"
+  fi
   if [[ -n ${agent_of[$name]:-} ]]; then
     fail "$rel: name '$name' уже объявлен в ${agent_of[$name]}"
   else

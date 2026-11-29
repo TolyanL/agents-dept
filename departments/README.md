@@ -24,7 +24,9 @@
   совпадать с `name`, потому что pi-subagents ищет предзагружаемый регламент по имени каталога.
   Роли: `head`, `worker`, `reviewer`, `researcher`.
 - Pi-адаптер: `agents/<name>-<role>.md`, `name: <name>-<role>`, `skills: <name>-<role>`,
-  `model:` и `extensions: false`.
+  `model:` и `extensions: false`. Исключение — браузерная роль: `extensions:`
+  `[builtin:mcp, builtin:codemode]` и `codemode` + `mcp__bladebro*` в `tools`; браузер только
+  для чтения.
 - Pi-адаптер главы: `agents/<handle>.md`, `name: <handle>` — уникальный ASCII @-хэндл
   (например, `uncle-bob`), `skills: <name>-head`, `display_name:` — человеческое имя. Это
   исключение из правила «адаптер называется как skill»: регламент главы остаётся `<name>-head`.
