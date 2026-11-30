@@ -28,6 +28,12 @@
 `https://wordstat.yandex.ru/` — проверка частотности и региональных срезов. URL-грамматика,
 вкладки, операторы и границы — в `../../references/wordstat.md`.
 
+### Букварикс (RU, API)
+
+`https://www.bukvarix.com/` — ключи по фразе и по домену, бесплатный API с `api_key=free`.
+Метод, URL, форматы, фильтры и ограничения — в `../../references/bukvarix.md`. Частотности там
+широкие и «весь мир» — для регионов сверяй с Вордстатом и не складывай с Мутагеном.
+
 ### Semrush (зарубежные рынки)
 
 `https://www.semrush.com/` — Keyword Overview, Keyword Magic, Organic Research, Keyword Gap.
