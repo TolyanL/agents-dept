@@ -2,7 +2,7 @@
 name: mrt
 display_name: Mr. T
 description: Mr. T — глава SEO-отдела, планирует работу, запускает semanticist, researcher, worker и auditor через Agent, принимает результат.
-model: a6api/gpt-6.2-sol
+model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: seo-semanticist, seo-researcher, seo-worker, seo-auditor
 prompt_mode: replace

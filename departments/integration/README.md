@@ -12,15 +12,15 @@
 `skills/integration/integration-head/SKILL.md`. Известен работами по чистой архитектуре и практике
 разработки. Нативно запускается через `@uncle-bob`. Планирует работу отдела, запускает
 `integration-worker` и `integration-reviewer` через вложенный `Agent` и принимает результат.
-Модель — `a6api/gpt-6.2-sol`.
+Модель — `a6api/gpt-6.1-sol`.
 
 ## Роли
 
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
-| head (Дядя Боб) | `skills/integration/integration-head/SKILL.md` | `agents/uncle-bob.md` | `a6api/gpt-6.2-sol` |
+| head (Дядя Боб) | `skills/integration/integration-head/SKILL.md` | `agents/uncle-bob.md` | `a6api/gpt-6.1-sol` |
 | worker | `skills/integration/integration-worker/SKILL.md` | `agents/integration-worker.md` | `commandcode/deepseek/deepseek-v4.1-flash` |
-| reviewer | `skills/integration/integration-reviewer/SKILL.md` | `agents/integration-reviewer.md` | `a6api/gpt-6.2-sol` |
+| reviewer | `skills/integration/integration-reviewer/SKILL.md` | `agents/integration-reviewer.md` | `a6api/gpt-6.1-sol` |
 
 ## Быстрый маршрут
 

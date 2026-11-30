@@ -35,13 +35,13 @@ agents/docs-worker.md                 # Pi-адаптер worker
 
 Дональд Кнут — `knuth`, адаптер `agents/knuth.md`; регламент `skills/docs/docs-head/SKILL.md`.
 Известен работами по literate programming и TeX. Нативно запускается через `@knuth`. Планирует
-работу, запускает `docs-worker` и принимает результат. Модель — `a6api/gpt-6.2-sol`.
+работу, запускает `docs-worker` и принимает результат. Модель — `a6api/gpt-6.1-sol`.
 
 ## Роли
 
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
-| head (Дональд Кнут) | `skills/docs/docs-head/SKILL.md` | `agents/knuth.md` | `a6api/gpt-6.2-sol` |
+| head (Дональд Кнут) | `skills/docs/docs-head/SKILL.md` | `agents/knuth.md` | `a6api/gpt-6.1-sol` |
 | worker | `skills/docs/docs-worker/SKILL.md` | `agents/docs-worker.md` | `commandcode/deepseek/deepseek-v4.1-flash` |
 
 ## Быстрый маршрут
@@ -80,7 +80,7 @@ description: Дональд Кнут — глава отдела докумен�
 name: knuth
 display_name: Дональд Кнут
 description: Дональд Кнут — глава отдела документации, планирует и запускает worker через Agent, принимает результат.
-model: a6api/gpt-6.2-sol
+model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: docs-worker
 prompt_mode: replace

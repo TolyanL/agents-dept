@@ -2,7 +2,7 @@
 name: uncle-bob
 display_name: Дядя Боб
 description: Дядя Боб — глава отдела разработки, планирует и запускает worker/reviewer через Agent, принимает результат.
-model: a6api/gpt-6.2-sol
+model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: integration-worker, integration-reviewer
 prompt_mode: replace

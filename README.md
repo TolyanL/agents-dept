@@ -30,7 +30,7 @@ Pi обнаруживает содержимое автоматически:
 - `/skill:departments` доступен;
 - `/agents` → `Agent types`: `uncle-bob` (Дядя Боб), `integration-worker`,
   `integration-reviewer`, `mrt` (Mr. T), `seo-semanticist`, `seo-researcher`, `seo-worker` и
-  `seo-auditor` с закреплёнными моделями (`a6api/gpt-6.2-sol`,
+  `seo-auditor` с закреплёнными моделями (`a6api/gpt-6.1-sol`,
   `commandcode/deepseek/deepseek-v4.1-flash`).
 
 Запускай pi из корня проекта: из подкаталога skills найдутся, а роли — нет. Если роль или модель

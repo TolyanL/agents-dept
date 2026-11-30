@@ -1,7 +1,7 @@
 ---
 name: seo-semanticist
 description: Собирает семантику через браузер по источникам из задачи и отдаёт CSV с кластерами, интентом и метриками спроса.
-model: a6api/gpt-6.2-sol
+model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash, write, ext:builtin:codemode, mcp__bladebro_seo__*
 prompt_mode: replace
 skills: seo-semanticist
