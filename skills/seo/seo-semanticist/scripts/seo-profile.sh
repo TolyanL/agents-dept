@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Отдельный Chromium-профиль SEO-отдела: видимое окно, свои логины, свой BLADE_HOME.
 #
-#   ./seo-profile.sh login            открыть mutagen, wordstat и semrush для входа
+#   ./seo-profile.sh login            открыть исходный профиль для входа (режим profile)
+#   ./seo-profile.sh clone            перевести полосу в clone, чтобы агенты запускали браузер сами
+#   ./seo-profile.sh mode profile|clone  переключить режим вручную
 #   ./seo-profile.sh open <url>...    открыть URL в SEO-профиле
 #   ./seo-profile.sh status           показать путь профиля и состояние lane
 #   ./seo-profile.sh stop             остановить SEO-браузер (мягко, с записью cookie)
@@ -108,14 +110,24 @@ restore_profile() {
 
 case ${1:-login} in
   login)
+    bb rb mode profile >/dev/null 2>&1 || true
     bb nav https://mutagen.ru/ >/dev/null
     bb state open-tab https://wordstat.yandex.ru/ >/dev/null
     bb state open-tab https://www.semrush.com/ >/dev/null
-    printf 'Открыт отдельный SEO-профиль: %s\n' "$PROFILE"
-    printf 'Войди в аккаунты вручную, затем выполни: %s backup && %s stop\n' "$0" "$0"
+    printf 'Открыт исходный SEO-профиль (режим profile): %s\n' "$PROFILE"
+    printf 'Вход сохраняется только в этом режиме, копия клона его не вернёт.\n'
+    printf 'После входа: %s backup && %s clone\n' "$0" "$0"
+    ;;
+  clone)
+    bb rb mode clone >/dev/null 2>&1 || true
+    printf 'Полоса в режиме clone: каждый процесс поднимает свою копию профиля.\n'
+    ;;
+  mode)
+    bb rb mode "${2:-}"
     ;;
   backup)
     save_profile
+    printf 'Для работы агентов: %s clone\n' "$0"
     ;;
   restore)
     shift
@@ -156,7 +168,7 @@ case ${1:-login} in
     fi
     ;;
   *)
-    printf 'usage: %s [login|open <url>...|status|stop|backup|restore [dir]]\n' "$0" >&2
+    printf 'usage: %s [login|clone|mode <profile|clone>|open <url>...|status|stop|backup|restore [dir]]\n' "$0" >&2
     exit 2
     ;;
 esac
