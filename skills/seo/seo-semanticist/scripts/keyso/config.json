@@ -1,0 +1,20 @@
+{
+  "port": 8765,
+  "browser_path": "C:\\Users\\user\\Desktop\\Keys.so\\chrome.exe",
+  "job_prefix": "seo-",
+  "action_pause": 4.0,
+  "job_pause": 60.0,
+  "caps": {
+    "searchkeys_requests": 90,
+    "wordstat_checks": 1000,
+    "rsya_requests": 20,
+    "domains": 50,
+    "phrases": 50
+  },
+  "limits": {
+    "searchkeys_rows": 25,
+    "wordstat_per_call": 200,
+    "wordstat_timeout": 900,
+    "ui_day_ceiling": 90
+  }
+}
