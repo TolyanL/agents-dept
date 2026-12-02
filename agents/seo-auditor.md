@@ -1,7 +1,7 @@
 ---
 name: seo-auditor
 description: Read-only технический SEO-аудит индексации, метаданных, schema и внутренних ссылок с доказательствами и приоритетом.
-model: commandcode/deepseek/deepseek-v4.1-flash
+model: a6api/deepseek-v4.1-flash-1017
 thinking: max
 tools: read, grep, find, ls, bash
 prompt_mode: replace
