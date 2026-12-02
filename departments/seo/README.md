@@ -21,7 +21,7 @@ Mr. T — `mrt`, адаптер `agents/mrt.md`; регламент `skills/seo/
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
 | head (Mr. T) | `skills/seo/seo-head/SKILL.md` | `agents/mrt.md` | `a6api/gpt-6.1-sol` |
-| semanticist | `skills/seo/seo-semanticist/SKILL.md` | `agents/seo-semanticist.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
+| semanticist | `skills/seo/seo-semanticist/SKILL.md` | `agents/seo-semanticist.md` | `a6api/deepseek-v4.1-flash-1017`, `thinking: max` |
 | researcher | `skills/seo/seo-researcher/SKILL.md` | `agents/seo-researcher.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
 | worker | `skills/seo/seo-worker/SKILL.md` | `agents/seo-worker.md` | `a6api/gpt-6.1-sol` |
 | auditor | `skills/seo/seo-auditor/SKILL.md` | `agents/seo-auditor.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
@@ -55,6 +55,11 @@ Mr. T — `mrt`, адаптер `agents/mrt.md`; регламент `skills/seo/
 (`skills/seo/references/bukvarix.md`). Для зарубежных рынков — `https://www.semrush.com/`.
 Конкуренцию даёт только Мутаген. Список источников задаёт задача; без него роль возвращает
 `BLOCKED`.
+
+Долгие отчёты keyso асинхронные: инструмент возвращает задание, данные забираются через
+`keyso_job`, готовый отчёт открывается по имени через `keyso_wordstat_report` без расхода квоты.
+Код моста и MCP живёт в отдельном репозитории `ssh://git@gitea.cod-portal.ru:2022/tlubyanoy/mcp-keyso-vm.git`,
+в наборе его нет.
 
 ## Браузер
 

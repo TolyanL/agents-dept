@@ -1,9 +1,9 @@
 ---
 name: seo-semanticist
 description: Собирает семантику через браузер по источникам из задачи и отдаёт CSV с кластерами, интентом и метриками спроса.
-model: commandcode/deepseek/deepseek-v4.1-flash
+model: a6api/deepseek-v4.1-flash-1017
 thinking: max
-tools: read, grep, find, ls, bash, write, ext:builtin:codemode, mcp__bladebro_seo__*
+tools: read, grep, find, ls, bash, write, ext:builtin:codemode, mcp__bladebro_seo__*, mcp__keyso__*
 prompt_mode: replace
 skills: seo-semanticist
 extensions: [builtin:mcp, builtin:codemode]
