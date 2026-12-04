@@ -5,9 +5,10 @@
 (`departments/<name>/README.md`, контракт — [`departments/README.md`](departments/README.md)) плюс
 глава, регламенты ролей в `skills/<name>/` и Pi-адаптеры в `agents/`.
 
-Сейчас работают два отдела: [разработки и интеграции](departments/integration/README.md), глава —
-Дядя Боб (Роберт Мартин) в роли `uncle-bob`, и [SEO](departments/seo/README.md), глава —
-Mr. T в роли `mrt` с ролями researcher, worker и auditor.
+В наборе три отдела: [разработки и интеграции](departments/integration/README.md), глава —
+Дядя Боб (Роберт Мартин) в роли `uncle-bob`; [SEO](departments/seo/README.md), глава — Mr. T в
+роли `mrt` с ролями researcher, worker и auditor; [дизайна](departments/design/README.md), глава —
+Дэн Мамфорд в роли `dan-mumford` с ролями ui и brand.
 
 ## Установка
 
@@ -29,9 +30,9 @@ Pi обнаруживает содержимое автоматически:
 
 - `/skill:departments` доступен;
 - `/agents` → `Agent types`: `uncle-bob` (Дядя Боб), `integration-worker`,
-  `integration-reviewer`, `mrt` (Mr. T), `seo-semanticist`, `seo-researcher`, `seo-worker` и
-  `seo-auditor` с закреплёнными моделями (`a6api/gpt-6.1-sol`,
-  `commandcode/deepseek/deepseek-v4.1-flash`).
+  `integration-reviewer`, `mrt` (Mr. T), `seo-semanticist`, `seo-researcher`, `seo-worker`,
+  `seo-auditor`, `dan-mumford` (Дэн Мамфорд), `design-ui` и `design-brand` с закреплёнными моделями
+  (`a6api/gpt-6.1-sol`, `commandcode/deepseek/deepseek-v4.1-flash`).
 
 Запускай pi из корня проекта: из подкаталога skills найдутся, а роли — нет. Если роль или модель
 недоступна, не подменяй её молча.
@@ -80,12 +81,20 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 │   │   ├── integration-head/SKILL.md     # регламент главы, name: integration-head + scripts/
 │   │   ├── integration-worker/SKILL.md   # name: integration-worker
 │   │   └── integration-reviewer/SKILL.md # name: integration-reviewer
-│   └── seo/                              # отдел
-│       ├── seo-head/SKILL.md             # регламент главы, name: seo-head
-│       ├── seo-semanticist/SKILL.md       # name: seo-semanticist + references/
-│       ├── seo-researcher/SKILL.md       # name: seo-researcher + references/
-│       ├── seo-worker/SKILL.md           # name: seo-worker
-│       └── seo-auditor/SKILL.md          # name: seo-auditor
+│   ├── seo/                              # отдел
+│   │   ├── seo-head/SKILL.md             # регламент главы, name: seo-head
+│   │   ├── seo-semanticist/SKILL.md       # name: seo-semanticist + references/
+│   │   ├── seo-researcher/SKILL.md       # name: seo-researcher + references/
+│   │   ├── seo-worker/SKILL.md           # name: seo-worker
+│   │   └── seo-auditor/SKILL.md          # name: seo-auditor
+│   └── design/                           # отдел
+│       ├── design-head/SKILL.md          # регламент главы, name: design-head
+│       ├── design-ui/SKILL.md            # name: design-ui
+│       ├── design-brand/SKILL.md         # name: design-brand
+│       ├── design-frontend-design/       # Anthropic frontend-design, копия
+│       ├── design-hallmark/              # nutlope/hallmark без scripts/ и agents/
+│       ├── design-impeccable/            # pbakaus/impeccable без скриптов и хуков
+│       └── references/                   # гейты, скриншоты, контраст, vendor.md
 ├── agents/                               # Pi-адаптеры, плоский каталог
 │   ├── uncle-bob.md                      # name: uncle-bob, display_name: Дядя Боб
 │   ├── integration-worker.md
@@ -94,12 +103,16 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 │   ├── seo-semanticist.md
 │   ├── seo-researcher.md
 │   ├── seo-worker.md
-│   └── seo-auditor.md
+│   ├── seo-auditor.md
+│   ├── dan-mumford.md                    # name: dan-mumford, display_name: Дэн Мамфорд
+│   ├── design-ui.md
+│   └── design-brand.md
 ├── departments/
 │   ├── README.md                         # контракт отдела и чеклист
 │   ├── EXAMPLE.md                        # пример отдела со всеми файлами
 │   ├── integration/README.md
-│   └── seo/README.md
+│   ├── seo/README.md
+│   └── design/README.md
 ├── scripts/check-kit.sh
 ├── scripts/install.sh                    # установка в пользовательскую область pi
 └── README.md
@@ -137,7 +150,9 @@ allowlist, `extensions: false` отключает расширения и `skill
 глава планирует и запускает `integration-worker`/`integration-reviewer`, затем возвращает итог.
 `integration-reviewer` — по запросу или при риске. Для SEO семантика — `seo-semanticist`, конкуренты, тема и бриф — `seo-researcher`, одна страница
 по готовому брифу — `seo-worker`, технический аудит — `seo-auditor`; `mrt`
-(Mr. T) подключается для полного цикла, нескольких страниц или приёмки. Семантика идёт через
+(Mr. T) подключается для полного цикла, нескольких страниц или приёмки. Для дизайна страница или
+экран — `design-ui`, знак и айдентика — `design-brand`; `dan-mumford` (Дэн Мамфорд) подключается для
+нескольких материалов, общего стиля или приёмки. Семантика идёт через
 отдельный профиль `bladebro-seo`; вход в сервисы —
 `skills/seo/seo-semanticist/scripts/seo-profile.sh login`. Отделы и их роли
 описаны в `departments/<name>/README.md`; роли, которых там нет, не запускаются.
@@ -153,6 +168,7 @@ Commit, push, PR, публикация и внешние действия не �
 |---|---|---|---|
 | [integration](departments/integration/README.md) | работает | Дядя Боб (`uncle-bob`) | `integration-worker`, `integration-reviewer` |
 | [seo](departments/seo/README.md) | работает | Mr. T (`mrt`) | `seo-semanticist`, `seo-researcher`, `seo-worker`, `seo-auditor` |
+| [design](departments/design/README.md) | собран, ждёт задачи | Дэн Мамфорд (`dan-mumford`) | `design-ui`, `design-brand` |
 
 ## Новый отдел
 
