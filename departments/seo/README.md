@@ -21,10 +21,10 @@ Mr. T — `mrt`, адаптер `agents/mrt.md`; регламент `skills/seo/
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
 | head (Mr. T) | `skills/seo/seo-head/SKILL.md` | `agents/mrt.md` | `a6api/gpt-6.1-sol` |
-| semanticist | `skills/seo/seo-semanticist/SKILL.md` | `agents/seo-semanticist.md` | `a6api/deepseek-v4.1-flash-1017`, `thinking: max` |
-| researcher | `skills/seo/seo-researcher/SKILL.md` | `agents/seo-researcher.md` | `a6api/deepseek-v4.1-flash-1017`, `thinking: max` |
+| semanticist | `skills/seo/seo-semanticist/SKILL.md` | `agents/seo-semanticist.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
+| researcher | `skills/seo/seo-researcher/SKILL.md` | `agents/seo-researcher.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
 | worker | `skills/seo/seo-worker/SKILL.md` | `agents/seo-worker.md` | `a6api/gpt-6.1-sol` |
-| auditor | `skills/seo/seo-auditor/SKILL.md` | `agents/seo-auditor.md` | `a6api/deepseek-v4.1-flash-1017`, `thinking: max` |
+| auditor | `skills/seo/seo-auditor/SKILL.md` | `agents/seo-auditor.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
 
 ## Внешние скиллы
 

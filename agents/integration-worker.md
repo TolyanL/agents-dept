@@ -1,7 +1,7 @@
 ---
 name: integration-worker
 description: Дёшево и напрямую выполняет локальные задачи разработки с focused-проверкой; также исполняет выделенные integration-лейны.
-model: a6api/deepseek-v4.1-flash-1017
+model: commandcode/deepseek/deepseek-v4.1-flash
 tools: read, grep, find, ls, bash, edit, write
 prompt_mode: replace
 skills: integration-worker
