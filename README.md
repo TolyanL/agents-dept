@@ -5,10 +5,11 @@
 (`departments/<name>/README.md`, контракт — [`departments/README.md`](departments/README.md)) плюс
 глава, регламенты ролей в `skills/<name>/` и Pi-адаптеры в `agents/`.
 
-В наборе три отдела: [разработки и интеграции](departments/integration/README.md), глава —
+В наборе четыре отдела: [разработки и интеграции](departments/integration/README.md), глава —
 Дядя Боб (Роберт Мартин) в роли `uncle-bob`; [SEO](departments/seo/README.md), глава — Mr. T в
 роли `mrt` с ролями researcher, worker и auditor; [дизайна](departments/design/README.md), глава —
-Дэн Мамфорд в роли `dan-mumford` с ролями ui и brand.
+Дэн Мамфорд в роли `dan-mumford` с ролями ui и brand; [исследований](departments/research/README.md),
+глава — Шерлок Холмс в роли `sherlock` с ролями scout и analyst.
 
 ## Установка
 
@@ -31,7 +32,8 @@ Pi обнаруживает содержимое автоматически:
 - `/skill:departments` доступен;
 - `/agents` → `Agent types`: `uncle-bob` (Дядя Боб), `integration-worker`,
   `integration-reviewer`, `mrt` (Mr. T), `seo-semanticist`, `seo-researcher`, `seo-worker`,
-  `seo-auditor`, `dan-mumford` (Дэн Мамфорд), `design-ui` и `design-brand` с закреплёнными моделями
+  `seo-auditor`, `dan-mumford` (Дэн Мамфорд), `design-ui` и `design-brand`, `sherlock`
+  (Шерлок Холмс), `research-scout` и `research-analyst` с закреплёнными моделями
   (`a6api/gpt-6.1-sol`, `commandcode/deepseek/deepseek-v4.1-flash`).
 
 Запускай pi из корня проекта: из подкаталога skills найдутся, а роли — нет. Если роль или модель
@@ -87,6 +89,11 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 │   │   ├── seo-researcher/SKILL.md       # name: seo-researcher + references/
 │   │   ├── seo-worker/SKILL.md           # name: seo-worker
 │   │   └── seo-auditor/SKILL.md          # name: seo-auditor
+│   ├── research/                         # отдел
+│   │   ├── research-head/SKILL.md        # регламент главы, name: research-head
+│   │   ├── research-scout/SKILL.md       # name: research-scout + scripts/
+│   │   ├── research-analyst/SKILL.md     # name: research-analyst
+│   │   └── references/evidence.md        # формат источников, цитат и вердиктов
 │   └── design/                           # отдел
 │       ├── design-head/SKILL.md          # регламент главы, name: design-head
 │       ├── design-ui/SKILL.md            # name: design-ui
@@ -104,6 +111,9 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 │   ├── seo-researcher.md
 │   ├── seo-worker.md
 │   ├── seo-auditor.md
+│   ├── sherlock.md                      # name: sherlock, display_name: Шерлок Холмс
+│   ├── research-scout.md
+│   ├── research-analyst.md
 │   ├── dan-mumford.md                    # name: dan-mumford, display_name: Дэн Мамфорд
 │   ├── design-ui.md
 │   └── design-brand.md
@@ -112,6 +122,7 @@ git submodule add git@github.com:TolyanL/agents-dept.git .agents
 │   ├── EXAMPLE.md                        # пример отдела со всеми файлами
 │   ├── integration/README.md
 │   ├── seo/README.md
+│   ├── research/README.md
 │   └── design/README.md
 ├── scripts/check-kit.sh
 ├── scripts/install.sh                    # установка в пользовательскую область pi
@@ -145,17 +156,21 @@ allowlist, `extensions: false` отключает расширения и `skill
 ```
 
 Главный координатор начинает с самой дешёвой достаточной роли: понятную небольшую инженерную
-задачу выполняет `integration-worker` напрямую с одним focused gate. `uncle-bob`
-(Дядя Боб) подключается для нескольких швов, неоднозначного решения или независимой приёмки:
-глава планирует и запускает `integration-worker`/`integration-reviewer`, затем возвращает итог.
-`integration-reviewer` — по запросу или при риске. Для SEO семантика — `seo-semanticist`, конкуренты, тема и бриф — `seo-researcher`, одна страница
-по готовому брифу — `seo-worker`, технический аудит — `seo-auditor`; `mrt`
-(Mr. T) подключается для полного цикла, нескольких страниц или приёмки. Для дизайна страница или
-экран — `design-ui`, знак и айдентика — `design-brand`; `dan-mumford` (Дэн Мамфорд) подключается для
-нескольких материалов, общего стиля или приёмки. Семантика идёт через
-отдельный профиль `bladebro-seo`; вход в сервисы —
-`skills/seo/seo-semanticist/scripts/seo-profile.sh login`. Отделы и их роли
-описаны в `departments/<name>/README.md`; роли, которых там нет, не запускаются.
+задачу выполняет `integration-worker` напрямую с одним focused gate. `uncle-bob` (Дядя Боб)
+подключается для нескольких швов, неоднозначного решения или независимой приёмки: глава планирует
+и запускает `integration-worker`/`integration-reviewer`, затем возвращает итог.
+`integration-reviewer` — по запросу или при риске. Для SEO семантика — `seo-semanticist`,
+конкуренты, тема и бриф — `seo-researcher`, одна страница по готовому брифу — `seo-worker`,
+технический аудит — `seo-auditor`; `mrt` (Mr. T) подключается для полного цикла, нескольких
+страниц или приёмки. Для ресёрча короткий ответ — `research-scout`, отчёт и фактчекинг —
+`research-analyst`; `sherlock` (Шерлок Холмс) — для нескольких вопросов и приёмки. Для дизайна
+страница или экран — `design-ui`, знак и айдентика — `design-brand`; `dan-mumford` (Дэн Мамфорд)
+подключается для нескольких материалов, общего стиля или приёмки. Семантика идёт через отдельный
+профиль `bladebro-seo`, вход в сервисы —
+`skills/seo/seo-semanticist/scripts/seo-profile.sh login`; research-поиск идёт через отдельный
+профиль `bladebro-research`, вход в Reddit —
+`skills/research/research-scout/scripts/research-profile.sh login`. Отделы и их роли описаны в
+`departments/<name>/README.md`; роли, которых там нет, не запускаются.
 
 Глава доступна напрямую: `@uncle-bob ...` — нативный mention. Кириллица и пробелы в `@` не
 поддерживаются, поэтому имя для `@` — ASCII-хэндл, а `display_name` остаётся «Дядя Боб».
@@ -169,6 +184,7 @@ Commit, push, PR, публикация и внешние действия не �
 | [integration](departments/integration/README.md) | работает | Дядя Боб (`uncle-bob`) | `integration-worker`, `integration-reviewer` |
 | [seo](departments/seo/README.md) | работает | Mr. T (`mrt`) | `seo-semanticist`, `seo-researcher`, `seo-worker`, `seo-auditor` |
 | [design](departments/design/README.md) | собран, ждёт задачи | Дэн Мамфорд (`dan-mumford`) | `design-ui`, `design-brand` |
+| [research](departments/research/README.md) | собран, ждёт задачи | Шерлок Холмс (`sherlock`) | `research-scout`, `research-analyst` |
 
 ## Новый отдел
 

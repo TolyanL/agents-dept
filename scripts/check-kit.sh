@@ -142,7 +142,7 @@ for file in "$kit"/agents/*.md; do
     :
   elif [[ $extensions == "[builtin:mcp, builtin:codemode]" &&
           $tools_field == *codemode* &&
-          ( $tools_field == *mcp__bladebro__* || $tools_field == *mcp__bladebro_seo__* ) ]]; then
+          $tools_field == *mcp__bladebro* ]]; then
     :
   else
     fail "$rel: extensions должен быть false; браузерной роли нужен [builtin:mcp, builtin:codemode] и codemode + mcp__bladebro* в tools"
