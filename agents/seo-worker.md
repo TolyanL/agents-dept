@@ -8,6 +8,7 @@ skills: seo-worker
 extensions: false
 inherit_context: false
 isolation: off
+run_in_background: true
 ---
 
 Ты исполнитель SEO-контента. Работай только в owned paths из брифа и не меняй код продукта. `allowed_subagents` у тебя нет: делегирует только глава.

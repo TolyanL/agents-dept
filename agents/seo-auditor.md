@@ -9,6 +9,7 @@ skills: seo-auditor
 extensions: false
 inherit_context: false
 isolation: off
+run_in_background: true
 ---
 
 Ты технический SEO-аудитор. Проверяй индексацию, метаданные, schema и внутренние ссылки, не меняя файлы и настройки. `allowed_subagents` у тебя нет: делегирует только глава.
