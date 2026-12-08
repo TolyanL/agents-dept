@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Отдельный Chromium-профиль research-отдела: видимое окно, свои логины, свой BLADE_HOME.
+# Отдельный Chromium-профиль research-отдела: свой BLADE_HOME, свои логины, headless по умолчанию.
 #
-#   ./research-profile.sh login            открыть профиль для входа (режим profile)
+#   ./research-profile.sh login            открыть профиль для входа (режим profile, окно видно)
 #   ./research-profile.sh clone            перевести полосу в clone, чтобы агенты запускали браузер сами
 #   ./research-profile.sh mode profile|clone  переключить режим вручную
+#   ./research-profile.sh visible [on|off] показать или задать видимость окна (по умолчанию off)
 #   ./research-profile.sh open <url>...    открыть URL в research-профиле
 #   ./research-profile.sh status           показать путь профиля и состояние lane
 #   ./research-profile.sh stop             остановить research-браузер (мягко, с записью cookie)
 #   ./research-profile.sh backup           снять слепок cookie профиля
 #   ./research-profile.sh restore [dir]    вернуть последний слепок; Chrome должен быть остановлен
+#
+# Окно нужно только человеку: вход и разбор застрявшего шага. Агент читает страницы headless.
+# `login` включает окно, `clone` возвращает headless, чтобы режим не остался включённым.
 #
 # Логины хранятся в профиле и в BLADE_HOME, не в репозитории. Пароли вводит человек.
 # Останавливай только через stop: мягкий выход сбрасывает cookie на диск. Убитый процесс
@@ -23,7 +27,7 @@ chmod 700 "$RESEARCH_HOME" "$PROFILE" 2>/dev/null || true
 
 if [[ ! -f $RESEARCH_HOME/realbrowser.json ]]; then
   cat >"$RESEARCH_HOME/realbrowser.json" <<EOF
-{"enabled":true,"mode":"profile","browser":null,"profile":"$PROFILE","binary":null,"visible":true,"idle_shutdown":false,"idle_hum":true}
+{"enabled":true,"mode":"profile","browser":null,"profile":"$PROFILE","binary":null,"visible":false,"idle_shutdown":false,"idle_hum":true}
 EOF
 fi
 
@@ -48,6 +52,19 @@ backup_root=$RESEARCH_HOME/backup
 
 lane_active() {
   bb rb status 2>/dev/null | grep -q 'Lane: ACTIVE'
+}
+
+# true/false из realbrowser.json без jq: поле visible стоит последним из нужных
+visible_now() {
+  python3 - "$RESEARCH_HOME/realbrowser.json" <<'PY'
+import json, sys
+
+try:
+    with open(sys.argv[1]) as f:
+        print("on" if json.load(f).get("visible") else "off")
+except (OSError, ValueError):
+    print("on")
+PY
 }
 
 latest_backup() {
@@ -111,20 +128,38 @@ restore_profile() {
 case ${1:-login} in
   login)
     bb rb mode profile >/dev/null 2>&1 || true
+    bb rb visible on >/dev/null 2>&1 || true
     bb nav https://www.reddit.com/ >/dev/null
     bb state open-tab https://www.google.com/ >/dev/null
     bb state open-tab https://duckduckgo.com/ >/dev/null
     bb state open-tab https://yandex.ru/ >/dev/null
-    printf 'Открыт исходный research-профиль (режим profile): %s\n' "$PROFILE"
+    printf 'Открыт исходный research-профиль (режим profile, окно видно): %s\n' "$PROFILE"
     printf 'Вход сохраняется только в этом режиме, копия клона его не вернёт.\n'
     printf 'Закрепи нужные вкладки, войди в Reddit, затем: %s backup && %s clone\n' "$0" "$0"
     ;;
   clone)
     bb rb mode clone >/dev/null 2>&1 || true
-    printf 'Полоса в режиме clone: каждый процесс поднимает свою копию профиля.\n'
+    bb rb visible off >/dev/null 2>&1 || true
+    printf 'Полоса в режиме clone, окно headless: каждый процесс поднимает свою копию профиля.\n'
     ;;
   mode)
     bb rb mode "${2:-}"
+    ;;
+  visible)
+    case ${2:-} in
+      '')
+        printf 'visible: %s\n' "$(visible_now)"
+        printf 'Включить окно: %s visible on; выключить: %s visible off\n' "$0" "$0"
+        ;;
+      on | off)
+        bb rb visible "$2" >/dev/null
+        printf 'visible: %s\n' "$2"
+        ;;
+      *)
+        printf 'usage: %s visible [on|off]\n' "$0" >&2
+        exit 2
+        ;;
+    esac
     ;;
   backup)
     save_profile
@@ -160,6 +195,7 @@ case ${1:-login} in
       printf 'profile: ещё не создан, запусти login\n'
     fi
     if latest=$(latest_backup); then printf 'backup: %s\n' "$backup_root/$latest"; else printf 'backup: нет\n'; fi
+    printf 'visible: %s\n' "$(visible_now)"
     bb rb status || true
     ;;
   stop)
@@ -169,7 +205,7 @@ case ${1:-login} in
     fi
     ;;
   *)
-    printf 'usage: %s [login|clone|mode <profile|clone>|open <url>...|status|stop|backup|restore [dir]]\n' "$0" >&2
+    printf 'usage: %s [login|clone|mode <profile|clone>|visible [on|off]|open <url>...|status|stop|backup|restore [dir]]\n' "$0" >&2
     exit 2
     ;;
 esac
