@@ -221,6 +221,20 @@ for dir in "$kit"/departments/*/; do
     || fail "$dept: нет адаптера главы с skills: '$dept-head'"
 done
 
+# Гейт — рабочий инструмент, а не абзац в регламенте: без скрипта и его теста сдача неполная.
+if [[ -f $kit/skills/integration/references/gate.sh ]]; then
+  [[ -x $kit/skills/integration/references/gate.sh ]] \
+    || fail "skills/integration/references/gate.sh: нет бита исполнения"
+  [[ -f $kit/skills/integration/references/test-gate.sh ]] \
+    || fail "skills/integration/references/test-gate.sh: нет теста гейта"
+  [[ -x $kit/skills/integration/references/test-gate.sh ]] \
+    || fail "skills/integration/references/test-gate.sh: нет бита исполнения"
+  grep -q 'references/gate.sh' "$kit/departments/integration/README.md" \
+    || fail "departments/integration/README.md: гейт не упомянут в контракте отдела"
+  grep -q 'references/gate.sh' "$kit/skills/integration/integration-worker/SKILL.md" \
+    || fail "skills/integration/integration-worker/SKILL.md: worker не обязан запускать гейт"
+fi
+
 for file in "$kit"/departments/*/README.md; do
   [[ -f $file ]] || continue
   rel=${file#"$kit"/}

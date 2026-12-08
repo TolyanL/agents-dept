@@ -22,6 +22,9 @@
 | worker | `skills/integration/integration-worker/SKILL.md` | `agents/integration-worker.md` | `commandcode/deepseek/deepseek-v4.1-flash` |
 | reviewer | `skills/integration/integration-reviewer/SKILL.md` | `agents/integration-reviewer.md` | `a6api/gpt-6.1-sol` |
 
+Гейт отдела: `skills/integration/references/gate.sh`, тест —
+`skills/integration/references/test-gate.sh`.
+
 ## Быстрый маршрут
 
 Для одной небольшой задачи глава отдела не нужен: координатор напрямую запускает
@@ -34,12 +37,26 @@ security, миграции, широкая интеграция. Он прове
 
 ## Гейты
 
-Используй фактические команды проекта. Для малой задачи достаточно одного focused gate: тест,
-линтер или typecheck по изменённому слою. Полный suite — после интеграции нескольких швов или
-когда его требует риск/CI. Reviewer проверяет только diff и acceptance; локальное исправление —
-один targeted проход, не полный review заново. Snapshot-скрипты из
-`skills/integration/integration-head/scripts/` применяются только для многоэтапной работы или
-когда reviewer нужен точный полный diff с evidence.
+Гейт правки — один вызов вместо серии команд: `skills/integration/references/gate.sh`. Он сам
+сверяет `git diff --check`, owned и protected paths, лимит 300 строк, TODO/FIXME, отладочный
+вывод, подавления проверок и запускает focused-команду проекта через `--check`. Печатает
+`PASS`/`FAIL` по проверкам, падает с кодом 1 при провале, есть `--json`.
+
+```bash
+KIT=.agents; [ -d "$KIT/skills/integration" ] || KIT=~/.agents
+"$KIT/skills/integration/references/gate.sh" --owned src --protected Cargo.lock \
+  --check 'cargo test --lib' --log-dir /tmp/gate
+```
+
+Фактические команды проекта задаёт задача: `--check` получает тест, линтер или typecheck по
+изменённому слою. Для малой задачи достаточно одного `--check`. Полный suite — после интеграции
+нескольких швов или когда его требует риск/CI. Гейт на пустом diff считается провалом: он не
+подтверждает ничего.
+
+Reviewer проверяет только diff и acceptance, локальное исправление — один targeted проход, не
+полный review заново. Snapshot-скрипты из `skills/integration/integration-head/scripts/`
+применяются только для многоэтапной работы или когда reviewer нужен точный полный diff с
+evidence. Сам гейт проверяется `skills/integration/references/test-gate.sh`.
 
 ## Ограничения
 
