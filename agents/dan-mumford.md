@@ -5,6 +5,7 @@ description: Дэн Мамфорд — глава отдела дизайна, �
 model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: design-ui, design-brand
+disallowed_tools: get_subagent_result, steer_subagent
 prompt_mode: replace
 skills: design-head
 extensions: false

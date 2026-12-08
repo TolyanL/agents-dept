@@ -116,6 +116,9 @@ for file in "$kit"/agents/*.md; do
   tools_field=$(frontmatter tools "$file")
   display_name=$(frontmatter display_name "$file")
   allowed=$(frontmatter allowed_subagents "$file")
+  thinking=$(frontmatter thinking "$file")
+  disallowed=$(frontmatter disallowed_tools "$file")
+  disallowed_norm=${disallowed// /}
   agents=$((agents + 1))
 
   is_head=0
@@ -166,6 +169,14 @@ for file in "$kit"/agents/*.md; do
       head_for[$dept]=$name
     fi
     heads=$((heads + 1))
+    # Опрос ребёнка — главный источник лишних часов: инструмент запрещён регламентом,
+    # поэтому он закрывается здесь, а не уговором в тексте.
+    for blocked in get_subagent_result steer_subagent; do
+      case ",$disallowed_norm," in
+        *",$blocked,"*) ;;
+        *) fail "$rel: главе нужен '$blocked' в disallowed_tools — иначе она опрашивает роли" ;;
+      esac
+    done
     IFS=',' read -ra children <<< "$allowed"
     for child in "${children[@]}"; do
       child=${child#"${child%%[![:space:]]*}"}
@@ -190,6 +201,15 @@ for file in "$kit"/agents/*.md; do
     [[ $skills_field == "$name" ]] || fail "$rel: skills '$skills_field' должен совпадать с name"
     [[ -f $kit/departments/$dept/README.md ]] || fail "$rel: отдел '$dept' не найден в departments/"
     [[ -z $allowed ]] || fail "$rel: allowed_subagents разрешён только главе"
+    # max оставляем там, где решения действительно сложные; механическим ролям — high.
+    case $thinking in
+      max)
+        case $name in
+          design-ui|design-brand) ;;
+          *) fail "$rel: thinking 'max' только для design-ui и design-brand, остальным high" ;;
+        esac
+        ;;
+    esac
   fi
 done
 

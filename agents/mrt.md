@@ -5,6 +5,7 @@ description: Mr. T — глава SEO-отдела, планирует рабо�
 model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: seo-semanticist, seo-researcher, seo-worker, seo-auditor
+disallowed_tools: get_subagent_result, steer_subagent
 prompt_mode: replace
 skills: seo-head
 extensions: false

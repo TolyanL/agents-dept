@@ -5,6 +5,7 @@ description: Дядя Боб — глава отдела разработки, �
 model: a6api/gpt-6.1-sol
 tools: read, grep, find, ls, bash
 allowed_subagents: integration-worker, integration-reviewer
+disallowed_tools: get_subagent_result, steer_subagent
 prompt_mode: replace
 skills: integration-head
 extensions: false

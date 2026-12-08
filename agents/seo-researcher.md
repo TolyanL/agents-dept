@@ -2,7 +2,7 @@
 name: seo-researcher
 description: Анализирует конкурентов и тему по готовой семантике, собирает источники и отдаёт SEO-бриф без выдуманных метрик.
 model: commandcode/deepseek/deepseek-v4.1-flash
-thinking: max
+thinking: high
 tools: read, grep, find, ls, bash, write
 prompt_mode: replace
 skills: seo-researcher

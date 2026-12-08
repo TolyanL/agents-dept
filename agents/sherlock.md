@@ -3,9 +3,10 @@ name: sherlock
 display_name: Шерлок Холмс
 description: Шерлок Холмс — глава research-отдела, планирует быстрый поиск и фактчекинг, запускает research-scout и research-analyst через Agent, принимает результат.
 model: commandcode/deepseek/deepseek-v4.1-flash
-thinking: max
+thinking: high
 tools: read, grep, find, ls, bash
 allowed_subagents: research-scout, research-analyst
+disallowed_tools: get_subagent_result, steer_subagent
 prompt_mode: replace
 skills: research-head
 extensions: false

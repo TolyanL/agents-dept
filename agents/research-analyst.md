@@ -2,7 +2,7 @@
 name: research-analyst
 description: Собирает отчёт и вердикты фактчекинга по evidence-пакету scout, сверяет цитаты с источниками и не выдумывает данные.
 model: commandcode/deepseek/deepseek-v4.1-flash
-thinking: max
+thinking: high
 tools: read, grep, find, ls, bash, edit, write
 prompt_mode: replace
 skills: research-analyst

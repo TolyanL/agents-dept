@@ -2,7 +2,7 @@
 name: research-scout
 description: Ищет факты и источники в открытом вебе, Reddit и на форумах через отдельный браузерный профиль, отдаёт короткий ответ со ссылками или evidence-пакет.
 model: commandcode/deepseek/deepseek-v4.1-flash
-thinking: max
+thinking: high
 tools: read, grep, find, ls, bash, write, ext:builtin:codemode, mcp__bladebro_research__*
 prompt_mode: replace
 skills: research-scout

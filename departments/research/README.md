@@ -17,16 +17,16 @@ Research берёт вопросы, где SEO-бриф не нужен: ауд�
 Шерлок Холмс — `sherlock`, адаптер `agents/sherlock.md`; регламент
 `skills/research/research-head/SKILL.md`. Нативно запускается через `@sherlock`. Планирует работу,
 запускает `research-scout` и `research-analyst` через вложенный `Agent` и принимает результат.
-Модель — `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max`. Имя вымышленное; пользователь
+Модель — `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: high`. Имя вымышленное; пользователь
 утвердил его осознанно как исключение из правила набора о реальном имени главы (AGENTS.md).
 
 ## Роли
 
 | Роль | Регламент | Pi-адаптер | Модель |
 |---|---|---|---|
-| head (Шерлок Холмс) | `skills/research/research-head/SKILL.md` | `agents/sherlock.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
-| scout | `skills/research/research-scout/SKILL.md` | `agents/research-scout.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
-| analyst | `skills/research/research-analyst/SKILL.md` | `agents/research-analyst.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: max` |
+| head (Шерлок Холмс) | `skills/research/research-head/SKILL.md` | `agents/sherlock.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: high` |
+| scout | `skills/research/research-scout/SKILL.md` | `agents/research-scout.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: high` |
+| analyst | `skills/research/research-analyst/SKILL.md` | `agents/research-analyst.md` | `commandcode/deepseek/deepseek-v4.1-flash`, `thinking: high` |
 
 ## Браузер
 
