@@ -201,16 +201,19 @@ for file in "$kit"/agents/*.md; do
     [[ $skills_field == "$name" ]] || fail "$rel: skills '$skills_field' должен совпадать с name"
     [[ -f $kit/departments/$dept/README.md ]] || fail "$rel: отдел '$dept' не найден в departments/"
     [[ -z $allowed ]] || fail "$rel: allowed_subagents разрешён только главе"
-    # max оставляем там, где решения действительно сложные; механическим ролям — high.
-    case $thinking in
-      max)
-        case $name in
-          design-ui|design-brand) ;;
-          *) fail "$rel: thinking 'max' только для design-ui и design-brand, остальным high" ;;
-        esac
-        ;;
-    esac
   fi
+
+  # Пустое thinking у роли означает наследование уровня от текущей сессии: та же роль
+  # работает то на max, то на high, и бюджет времени ничего не значит. Уровень закрепляется.
+  [[ -n $thinking ]] || fail "$rel: нет thinking — без него роль наследует уровень сессии"
+  case $thinking in
+    max)
+      case $name in
+        design-ui|design-brand) ;;
+        *) fail "$rel: thinking 'max' только для design-ui и design-brand, остальным high" ;;
+      esac
+      ;;
+  esac
 done
 
 for dir in "$kit"/departments/*/; do

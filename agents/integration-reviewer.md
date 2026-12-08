@@ -2,6 +2,7 @@
 name: integration-reviewer
 description: По запросу независимо ревьюит рискованные integration-изменения или переданный снимок; только чтение.
 model: a6api/gpt-6.1-sol
+thinking: high
 tools: read, grep, find, ls
 prompt_mode: replace
 skills: integration-reviewer

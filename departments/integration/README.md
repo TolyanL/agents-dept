@@ -45,8 +45,14 @@ security, миграции, широкая интеграция. Он прове
 ```bash
 KIT=.agents; [ -d "$KIT/skills/integration" ] || KIT=~/.agents
 "$KIT/skills/integration/references/gate.sh" --owned src --protected Cargo.lock \
-  --check 'cargo test --lib' --log-dir /tmp/gate
+  --ignore docs/чужой-отчёт.md \
+  --check 'cargo test --lib' --check 'cargo fmt --check' \
+  --log-dir /tmp/gate
 ```
+
+В `--check` идут все команды приёмки, включая форматирование: зелёный тест не отменяет красный
+`format:check`. `--ignore` называют чужие неотслеживаемые файлы, чтобы гейт не считал их своей
+правкой; `.git/info/exclude` и удаление чужих файлов для этого не годятся.
 
 Фактические команды проекта задаёт задача: `--check` получает тест, линтер или typecheck по
 изменённому слою. Для малой задачи достаточно одного `--check`. Полный suite — после интеграции

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Один программный гейт правки: гигиена diff, owned paths, лимит размера, маркеры, focused-проверка.
 #
-#   gate.sh [--repo DIR] [--owned PATH]... [--protected PATH]... [--check 'cmd']... [--json]
+#   gate.sh [--repo DIR] [--owned PATH]... [--protected PATH]... [--ignore PATH]...
+#           [--check 'cmd']... [--json]
 #
 # Печатает по строке PASS/FAIL на проверку с причиной и находками, падает с кодом 1 при FAIL.
 # Пустой diff — тоже FAIL: гейт не должен быть зелёным на отсутствии работы.
@@ -20,6 +21,7 @@ integration-gate: гигиена правки и focused-проверка одн
   --base REF        с чем сравнивать, по умолчанию HEAD
   --owned PATH      разрешённый путь, можно повторять; без него проверка пропускается
   --protected PATH  запрещённый путь, можно повторять
+  --ignore PATH     чужой путь вне задачи: не считается изменением, можно повторять
   --check CMD       focused-проверка (тест, линтер), можно повторять; все должны пройти
   --max-lines N     лимит строк исходного файла, по умолчанию 300
   --only-ext LIST   проверять размер только у этих расширений
@@ -43,6 +45,7 @@ log_dir=
 json=0
 owned=()
 protected=()
+ignored=()
 checks=()
 exts=(rs go py ts tsx js jsx java kt cs mjs cjs)
 
@@ -52,6 +55,7 @@ while (($#)); do
     --base) base=${2-}; shift 2 ;;
     --owned) owned+=("${2-}"); shift 2 ;;
     --protected) protected+=("${2-}"); shift 2 ;;
+    --ignore) ignored+=("${2-}"); shift 2 ;;
     --check) checks+=("${2-}"); shift 2 ;;
     --max-lines) max_lines=${2-}; shift 2 ;;
     --only-ext) exts=(); IFS=, read -ra exts <<< "${2-}"; shift 2 ;;
@@ -122,6 +126,20 @@ while IFS= read -r path; do
   [[ -n $path ]] || continue
   printf 'A\t%s\n' "$path" >> "$changes"
 done < <(git -C "$repo" ls-files --others --exclude-standard)
+
+if ((${#ignored[@]})); then
+  kept=$work/kept
+  : > "$kept"
+  while IFS=$'\t' read -r status path; do
+    [[ -n ${path:-} ]] || continue
+    skip=0
+    for pattern in "${ignored[@]}"; do
+      matches "$path" "$pattern" && { skip=1; break; }
+    done
+    ((skip)) || printf '%s\t%s\n' "$status" "$path" >> "$kept"
+  done < "$changes"
+  mv "$kept" "$changes"
+fi
 
 total=$(wc -l < "$changes" | tr -d ' ')
 

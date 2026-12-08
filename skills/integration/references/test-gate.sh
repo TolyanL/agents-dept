@@ -150,6 +150,19 @@ rm "$removed/src/main.rs"
 printf 'fn added() {}\n' > "$removed/src/other.rs"
 expect_pass "$gate" --repo "$removed" --owned src
 
+# Чужой неотслеживаемый файл не считается изменением, если назван в --ignore.
+foreign=$(repo foreign)
+printf 'fn added() {}\n' >> "$foreign/src/main.rs"
+printf 'чужой отчёт\n' > "$foreign/foreign-review.md"
+expect_fail 1 'foreign-review.md' "$gate" --repo "$foreign" --owned src
+expect_pass "$gate" --repo "$foreign" --owned src --ignore foreign-review.md
+out=$("$gate" --repo "$foreign" --owned src --ignore foreign-review.md 2>&1)
+[[ $out == *'файлов изменено: 1'* ]] || fail '--ignore не убрал путь из счётчика изменений'
+[[ -f $foreign/foreign-review.md ]] || fail '--ignore не должен удалять чужой файл'
+# Игнор не прячет настоящую правку вне owned paths.
+printf 'stray\n' > "$foreign/stray.rs"
+expect_fail 1 'stray.rs' "$gate" --repo "$foreign" --owned src --ignore foreign-review.md
+
 # JSON-вердикт валиден и содержит все проверки.
 json=$(repo json)
 printf 'fn added() {}\n' >> "$json/src/main.rs"
@@ -188,4 +201,4 @@ if ((failures > 0)); then
   printf 'FAILED: %d\n' "$failures" >&2
   exit 1
 fi
-printf 'PASS: гейт ловит пустой diff, owned и protected paths, пробелы, размер, TODO, отладку, подавления, упавшие проверки и новые файлы; отделяет legacy выше лимита; чистый проход, JSON и коды возврата верны.\n'
+printf 'PASS: гейт ловит пустой diff, owned и protected paths, пробелы, размер, TODO, отладку, подавления, упавшие проверки и новые файлы; отделяет legacy выше лимита, чужой файл из --ignore; чистый проход, JSON и коды возврата верны.\n'

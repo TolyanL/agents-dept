@@ -2,6 +2,7 @@
 name: seo-worker
 description: Пишет SEO-тексты, метатеги и он-пейдж элементы по утверждённому брифу с проверкой фактов и источников.
 model: a6api/gpt-6.1-sol
+thinking: high
 tools: read, grep, find, ls, bash, edit, write
 prompt_mode: replace
 skills: seo-worker

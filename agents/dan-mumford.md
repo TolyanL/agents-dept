@@ -3,6 +3,7 @@ name: dan-mumford
 display_name: Дэн Мамфорд
 description: Дэн Мамфорд — глава отдела дизайна, планирует работу, ставит брифы design-ui и design-brand через Agent, принимает результат.
 model: a6api/gpt-6.1-sol
+thinking: high
 tools: read, grep, find, ls, bash
 allowed_subagents: design-ui, design-brand
 disallowed_tools: get_subagent_result, steer_subagent
